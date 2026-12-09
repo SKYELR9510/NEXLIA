@@ -329,11 +329,15 @@ class _InboxRow extends StatelessWidget {
                                 color: labelColor(context))),
                       ),
                       const SizedBox(width: 8),
-                      Text(_when(i.time),
-                          style: TextStyle(
+                      Flexible(
+                        child: Text(_when(i.time),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
                               color: bold ? chatInk(context) : secondaryColor(context))),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 3),
