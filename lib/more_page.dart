@@ -1,6 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 
 import 'common.dart';
 import 'native.dart';
@@ -29,25 +31,25 @@ class MorePage extends StatelessWidget {
       padding: EdgeInsets.only(bottom: barSpace(context) + 12),
       children: [
         const ScreenTitle('Configuración'),
-        _row(context, CupertinoIcons.paintbrush_fill, const Color(0xFFFF9F0A), 'Apariencia', modeName,
+        _row(context, CupertinoIcons.paintbrush_fill, Brand.warning, 'Apariencia', modeName,
             () => _push(context, const AppearancePage())),
-        _row(context, CupertinoIcons.photo_fill, const Color(0xFF0A84FF), 'Pantalla de llamada',
+        _row(context, CupertinoIcons.photo_fill, Brand.blueSystem, 'Pantalla de llamada',
             'Fondo propio y video al recibir llamadas', () => _push(context, const CallStylePage())),
-        _row(context, CupertinoIcons.antenna_radiowaves_left_right, const Color(0xFF00B8D9),
+        _row(context, CupertinoIcons.antenna_radiowaves_left_right, Brand.cyanDeep,
             'SIM para llamar', _simSubtitle(), () => _push(context, const SimSettingsPage())),
-        _row(context, CupertinoIcons.shield_lefthalf_fill, const Color(0xFF5E5CE6),
+        _row(context, CupertinoIcons.shield_lefthalf_fill, Brand.blue700,
             'Bloqueo de llamadas', 'Spam, desconocidos y números bloqueados',
             () => _push(context, const SpamPage())),
-        _row(context, CupertinoIcons.speaker_2_fill, const Color(0xFF7D3CFF), 'Sonidos y vibración',
+        _row(context, CupertinoIcons.speaker_2_fill, Brand.slate700, 'Sonidos y vibración',
             'Tono de llamada del teléfono', () => Native.openSettings('sound')),
-        _row(context, CupertinoIcons.bell_fill, const Color(0xFFFF3B30), 'Notificaciones',
+        _row(context, CupertinoIcons.bell_fill, Brand.danger, 'Notificaciones',
             'Avisos de llamadas de NEXLIA', () => Native.openSettings('notifications')),
-        _row(context, CupertinoIcons.antenna_radiowaves_left_right, const Color(0xFF12B886),
+        _row(context, CupertinoIcons.antenna_radiowaves_left_right, Brand.teal,
             'SIM y redes', 'Ajustes de red del teléfono', () => Native.openSettings('sim')),
         _row(
             context,
             CupertinoIcons.phone_circle_fill,
-            const Color(0xFF1466FF),
+            Brand.electric,
             'App de teléfono',
             AppData.i.isDefault ? 'NEXLIA es tu Teléfono predeterminado' : 'Toca para activar NEXLIA',
             () async {
@@ -58,7 +60,7 @@ class MorePage extends StatelessWidget {
             await AppData.i.reload();
           }
         }),
-        _row(context, CupertinoIcons.info_circle_fill, const Color(0xFF5E6B85), 'Acerca de NEXLIA', '',
+        _row(context, CupertinoIcons.info_circle_fill, Brand.mutedLight, 'Acerca de NEXLIA', '',
             () async {
           final v = await Native.getVersion();
           if (context.mounted) {
@@ -88,7 +90,7 @@ class MorePage extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
-              child: Icon(icon, color: const Color(0xFFFFFFFF), size: 21),
+              child: Icon(icon, color: Brand.white, size: 21),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -204,7 +206,7 @@ class AppearancePage extends StatelessWidget {
                         border: Border.all(
                             color: AppTheme.accent.value == i
                                 ? AppTheme.accents[i]
-                                : const Color(0x00000000),
+                                : Brand.transparent,
                             width: 2.5),
                       ),
                       child: Container(
@@ -223,8 +225,8 @@ class AppearancePage extends StatelessWidget {
   }
 
   Widget _preview(BuildContext context, String name, bool darkTile, bool selected, VoidCallback onTap) {
-    final bg = darkTile ? const Color(0xFF050A16) : const Color(0xFFFFFFFF);
-    final key = darkTile ? const Color(0xFF16213A) : const Color(0xFFEAF0FA);
+    final bg = darkTile ? Brand.navy950 : Brand.white;
+    final key = darkTile ? Brand.darkFill : Brand.lightFill;
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -264,7 +266,7 @@ class AppearancePage extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration:
-                        const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF1FC24A))),
+                        const BoxDecoration(shape: BoxShape.circle, color: Brand.successBright)),
               ],
             ),
           ),
@@ -302,16 +304,16 @@ class VoicemailPage extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [accentColor(context).withOpacity(0.75), accentColor(context)],
+                  colors: [accentColor(context).withValues(alpha: 0.75), accentColor(context)],
                 ),
                 boxShadow: [
                   BoxShadow(
-                      color: accentColor(context).withOpacity(0.35),
+                      color: accentColor(context).withValues(alpha: 0.35),
                       blurRadius: 24,
                       offset: const Offset(0, 10)),
                 ],
               ),
-              child: const Icon(CupertinoIcons.recordingtape, color: Color(0xFFFFFFFF), size: 60),
+              child: const Icon(CupertinoIcons.recordingtape, color: Brand.white, size: 60),
             ),
           ),
           const SizedBox(height: 26),
@@ -341,10 +343,10 @@ class VoicemailPage extends StatelessWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.phone_fill, color: Color(0xFFFFFFFF), size: 20),
+                  Icon(CupertinoIcons.phone_fill, color: Brand.white, size: 20),
                   SizedBox(width: 10),
                   Text('Llamar al buzón',
-                      style: TextStyle(color: Color(0xFFFFFFFF), fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: Brand.white, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -373,14 +375,14 @@ class CallStylePage extends StatelessWidget {
   Widget _button(BuildContext context, String text, VoidCallback onTap, {bool danger = false}) {
     return CupertinoButton(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-      color: danger ? const Color(0x22FF3B30) : fillColor(context),
+      color: danger ? Brand.dangerTint : fillColor(context),
       borderRadius: BorderRadius.circular(22),
       onPressed: onTap,
       child: Text(text,
           style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: danger ? const Color(0xFFFF3B30) : labelColor(context))),
+              color: danger ? Brand.danger : labelColor(context))),
     );
   }
 
@@ -417,15 +419,15 @@ class CallStylePage extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF0A2A6E), Color(0xFF040A18), Color(0xFF0B2F7A)],
+                    colors: [Brand.navy800, Brand.navy990, Brand.navy700],
                   ),
                 ),
                 child: bg.isEmpty
                     ? const Center(
                         child: Text('Fondo NEXLIA',
-                            style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 13)))
+                            style: TextStyle(color: Brand.white80, fontSize: 13)))
                     : Image.file(File(bg),
-                        fit: BoxFit.cover, errorBuilder: (context, _, __) => const SizedBox()),
+                        fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox()),
               ),
             ),
             const SizedBox(height: 14),

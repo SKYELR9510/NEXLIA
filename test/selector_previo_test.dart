@@ -1,6 +1,6 @@
 // Selector de SIM ANTES de iniciar la llamada (callNumber) y su preferencia.
 // Simula el canal nativo: cuentas, preferencias y placeCall.
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone/common.dart';

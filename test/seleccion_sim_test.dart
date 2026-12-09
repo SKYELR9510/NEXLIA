@@ -1,6 +1,6 @@
 // Selector de SIM en la pantalla de llamada y etiqueta de SIM en el historial.
 // Simula el canal nativo; no requiere teléfono.
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone/call_screen.dart';

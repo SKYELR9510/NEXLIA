@@ -1,4 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 
 import 'common.dart';
 import 'native.dart';
@@ -126,8 +128,7 @@ class _SpamPageState extends State<SpamPage> {
 
   Widget _removeButton(VoidCallback onTap) => CupertinoButton(
         padding: EdgeInsets.zero,
-        minSize: 30,
-        onPressed: onTap,
+        onPressed: onTap, minimumSize: Size(30, 30),
         child: Icon(CupertinoIcons.minus_circle_fill,
             color: CupertinoColors.systemRed.resolveFrom(context), size: 22),
       );
@@ -150,7 +151,7 @@ class _SpamPageState extends State<SpamPage> {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'NÚMEROS QUE NO ESTÁN EN TUS CONTACTOS'),
             footer: sectionLabel(context,
@@ -160,7 +161,7 @@ class _SpamPageState extends State<SpamPage> {
             ],
           ),
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'PATRONES DE SPAM'),
             children: [
@@ -170,7 +171,7 @@ class _SpamPageState extends State<SpamPage> {
             ],
           ),
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'QUÉ HACER CON EL SPAM DETECTADO'),
             children: [
@@ -178,7 +179,7 @@ class _SpamPageState extends State<SpamPage> {
             ],
           ),
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'PREFIJOS BLOQUEADOS'),
             children: [
@@ -197,7 +198,7 @@ class _SpamPageState extends State<SpamPage> {
             ],
           ),
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'NÚMEROS BLOQUEADOS'),
             children: [
@@ -217,7 +218,7 @@ class _SpamPageState extends State<SpamPage> {
             ],
           ),
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'BASE DE DATOS EN LÍNEA'),
             footer: sectionLabel(context,
@@ -245,11 +246,10 @@ class _SpamPageState extends State<SpamPage> {
                   children: [
                     CupertinoButton(
                       padding: EdgeInsets.zero,
-                      minSize: 30,
                       onPressed: () {
                         final t = (s['threshold'] as num).toInt();
                         if (t > 1) _set('threshold', t - 1);
-                      },
+                      }, minimumSize: Size(30, 30),
                       child: const Icon(CupertinoIcons.minus_circle, size: 24),
                     ),
                     SizedBox(
@@ -260,8 +260,7 @@ class _SpamPageState extends State<SpamPage> {
                     ),
                     CupertinoButton(
                       padding: EdgeInsets.zero,
-                      minSize: 30,
-                      onPressed: () => _set('threshold', (s['threshold'] as num).toInt() + 1),
+                      onPressed: () => _set('threshold', (s['threshold'] as num).toInt() + 1), minimumSize: Size(30, 30),
                       child: const Icon(CupertinoIcons.plus_circle, size: 24),
                     ),
                   ],
@@ -274,7 +273,7 @@ class _SpamPageState extends State<SpamPage> {
             ],
           ),
           CupertinoListSection.insetGrouped(
-            backgroundColor: const Color(0x00000000),
+            backgroundColor: Brand.transparent,
             decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
             header: sectionLabel(context, 'LLAMADAS FILTRADAS'),
             children: [
