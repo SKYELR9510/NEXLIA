@@ -1,0 +1,55 @@
+NEXLIA - APK de validacion Fase 1 (PR #8 mensajeria + PR #9 seguridad del chat)
+
+Instalacion (sin desinstalar la version actual)
+1. Inicia sesion en github.com y descarga el artefacto NEXLIA-validacion-Fase1 (zip).
+2. Descomprime y comprueba la huella: el SHA-256 de NEXLIA-validacion-Fase1.apk debe
+   ser el de NEXLIA-validacion-Fase1.apk.sha256.
+   Windows: certutil -hashfile NEXLIA-validacion-Fase1.apk SHA256
+3. Abre el APK en el telefono y elige "Actualizar". Misma firma y paquete que v1.0.14
+   (versionCode 14): se conservan ajustes y datos.
+4. Abre NEXLIA y confirma que sigue como Telefono predeterminado.
+Para volver atras: instala la v1.0.14 de Releases (o una oficial posterior) encima.
+Contiene: Mensajes (SMS de solo lectura + Chat sin servidor), cifrado local del chat
+(Keystore), reglas de respaldo, permiso READ_SMS. NO conectes cuentas reales.
+
+A. Regresion de llamadas (P0)
+[ ] Una SIM: llamar y recibir igual que en v1.0.14.
+[ ] Dos SIM, "Preguntar siempre": selector ANTES de llamar; cada SIM sale por su linea.
+[ ] Dos SIM, SIM predeterminada de Android: el selector de NEXLIA aparece igual.
+[ ] "Usar siempre esta SIM" (Mas > SIM para llamar): persiste tras cerrar la app.
+[ ] Desactivar la SIM guardada: aviso y nueva seleccion; nunca llama por SIM invalida.
+[ ] Cancelar el selector: no llama.
+[ ] Llamada desde otra app (WhatsApp, "tel:"): un solo selector como maximo.
+[ ] Recientes: etiqueta de SIM con dos SIM; sin etiqueta con una.
+[ ] Entrante con pantalla bloqueada; contestar y rechazar desde la notificacion.
+[ ] Bloqueo: desconocido con "Rechazar"; aparece en "Llamadas filtradas".
+[ ] Al arrancar, tocar "Activar" enseguida: no se queda esperando.
+[ ] Girar o cerrar con un dialogo del sistema abierto: sin bloqueos.
+[ ] Buzon de voz (ahora en Mas > Buzon de voz) llama bien.
+
+B. Actualizacion y datos
+[ ] Tras actualizar siguen: tema, fondo/video/tono propios, lista de bloqueo y registro.
+[ ] Contactos y Recientes cargan igual; las pestanas 0,1,2 y 4 no cambiaron de lugar.
+
+C. Mensajes: SMS (solo lectura)
+[ ] Pestana Mensajes sin consentimiento: explica y no lee nada.
+[ ] Aceptar: aparecen tus SMS reales (hilos, no leidos, busqueda).
+[ ] Con dos SIM: cada hilo muestra su SIM; "SIM no identificada" si no se sabe.
+[ ] "Responder" abre la app de SMS del sistema.
+[ ] Ajustes > Permisos > retirar SMS: NEXLIA lo detecta y lo explica sin cerrarse.
+[ ] Hilo con muchos mensajes (cientos): abre fluido.
+
+D. Mensajes: Chat (demo local)
+[ ] Mas > Mensajes: activar conversaciones de prueba (etiqueta PRUEBA).
+[ ] Enviar mensajes en una demo; cerrar la app a la fuerza y reabrir: siguen ahi (cifrado).
+[ ] Aviso claro de que no hay servidor; nada se envia a Internet.
+[ ] Desactivar la demo: se borran.
+[ ] Respaldo/restauracion: NO se restauran mensajes ni preferencias de ui (esperado por
+    reglas de respaldo). Anota que preferencias se pierden en un telefono nuevo.
+
+E. Accesibilidad
+[ ] Texto del sistema al maximo + tamano de pantalla grande: Mensajes sin textos cortados.
+[ ] TalkBack: filas de bandeja se leen con canal, SIM, no leidos y fecha.
+[ ] Tema claro y oscuro legibles.
+
+F. Marcar resultado (Xiaomi/HyperOS y Samsung/One UI) y anotar modelo + Android.

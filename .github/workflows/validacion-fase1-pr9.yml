@@ -1,0 +1,68 @@
+# Validacion temporal (PR #8 + #9). Solo en tmp/validacion-fase1-pr9. NO crea Release.
+name: Validacion Fase 1 APK firmado (no publica)
+
+on:
+  push:
+    branches: [tmp/validacion-fase1-pr9]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    uses: ./.github/workflows/verificacion.yml
+
+  apk:
+    needs: verificar
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - name: Compilar release con la clave de produccion
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ]; then echo "Faltan los secretos de firma"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > android/app/nexlia.keystore
+          flutter pub get --enforce-lockfile
+          # versionCode 14 = v1.0.14: se instala encima; la proxima oficial (run_number > 14) encima de esta.
+          flutter build apk --release --build-name=1.0.14-validacion-fase1 --build-number=14
+          rm -f android/app/nexlia.keystore
+          mkdir out
+          cp build/app/outputs/flutter-apk/app-release.apk out/NEXLIA-validacion-Fase1.apk
+          cp ci/INSTRUCCIONES.txt out/
+      - name: Firma, paquete, permisos y SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          gh release download v1.0.14 -R ${{ github.repository }} -p NEXLIA.apk -O v14.apk
+          cd out
+          $BT/apksigner verify --verbose --print-certs NEXLIA-validacion-Fase1.apk | tee firma.txt
+          nuevo=$(grep "certificate SHA-256 digest" firma.txt | head -1 | sed 's/.*digest: //')
+          prod=$($BT/apksigner verify --print-certs ../v14.apk | grep "certificate SHA-256 digest" | head -1 | sed 's/.*digest: //')
+          echo "nuevo=$nuevo prod=$prod"
+          [ "$nuevo" = "$prod" ] && [ "$nuevo" = "e0735399159692c453a3ffbdd4c695a9bafc289cc1f19c89743cb298942d6394" ] \
+            && echo "RESULTADO firma: misma clave de produccion que v1.0.14" || { echo "RESULTADO firma: DISTINTA"; exit 1; }
+          $BT/aapt2 dump badging NEXLIA-validacion-Fase1.apk | grep -E "^package:|^minSdkVersion|^targetSdkVersion" | tee version.txt
+          grep -q "name='com.nexlia.phone' versionCode='14'" version.txt && echo "RESULTADO paquete y versionCode: OK"
+          $BT/aapt2 dump permissions NEXLIA-validacion-Fase1.apk | sort > permisos.txt
+          $BT/aapt2 dump permissions ../v14.apk | sort > ../permisos_v14.txt
+          echo "--- diferencias de permisos frente a v1.0.14 (se espera solo READ_SMS):"
+          diff ../permisos_v14.txt permisos.txt | tee permisos_diff.txt || true
+          sha256sum NEXLIA-validacion-Fase1.apk | tee NEXLIA-validacion-Fase1.apk.sha256
+          echo "commit: $GITHUB_SHA" >> version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXLIA-validacion-Fase1
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
