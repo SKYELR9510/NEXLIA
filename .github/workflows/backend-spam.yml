@@ -1,0 +1,48 @@
+# Pruebas del servidor de spam (servidor/) contra bases de datos reales. No publica nada.
+name: Backend de spam
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['servidor/**', '.github/workflows/backend-spam.yml']
+  pull_request:
+    paths: ['servidor/**', '.github/workflows/backend-spam.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.0', db: 'mariadb:10.11' }
+          - { php: '8.3', db: 'mysql:8.0' }
+          - { php: '8.4', db: 'mysql:8.4' }
+    name: PHP ${{ matrix.php }} + ${{ matrix.db }}
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ROOT_PASSWORD: solo-ci
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -psolo-ci"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring
+      - name: Sintaxis
+        run: for f in servidor/*.php servidor/tests/*.php; do php -l "$f"; done
+      - name: Pruebas del API y de las migraciones
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: '3306'
+          TEST_DB_USER: root
+          TEST_DB_PASS: solo-ci
+        run: php servidor/tests/api_test.php
