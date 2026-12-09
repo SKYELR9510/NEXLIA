@@ -65,4 +65,17 @@ abstract final class Brand {
 
   /// Verde de marca de terceros (acceso a WhatsApp); no es color de NEXLIA.
   static const Color whatsapp = Color(0xFF25D366);
+  // Mensajería (tonos ajustados para contraste AA)
+  static const Color chatInkLight = Color(0xFF0B4FD1);
+  static const Color chatInkDark = Color(0xFF6FA0FF);
+  static const Color smsSolid = Color(0xFF0A7C5C);
+  static const Color smsInkLight = Color(0xFF07694D);
+  static const Color smsInkDark = Color(0xFF4ADBA8);
+  static const Color demoInkLight = Color(0xFF9A4A00);
+  static const Color demoInkDark = Color(0xFFFFB35C);
+  static const Color demoTint = Color(0xFFFF9500);
+  static const Color failedSolid = Color(0xFFC62828);
+  static const Color failedInkLight = Color(0xFFD70015);
+  static const Color failedInkDark = Color(0xFFFF6B60);
+
 }
