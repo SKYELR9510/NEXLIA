@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Equipo NEXLIA (prueba)'), findsNothing);
   });
 
-  testWidgets('conversación de prueba: aviso, estados y un envío queda en el teléfono', (t) async {
+  testWidgets('conversación de prueba: aviso, estados y sin posibilidad de enviar', (t) async {
     final (chat, sms, _) = await repos(demo: true);
     await t.pumpWidget(app(MessagesPage(chat: chat, sms: sms)));
     await t.pumpAndSettle();
@@ -136,12 +136,13 @@ void main() {
     expect(find.text('Entregado'), findsWidgets);
     expect(find.text('No enviado'), findsOneWidget);
     expect(find.text('Reintentar'), findsNothing, reason: 'los mensajes de prueba no se reintentan');
-    await t.enterText(find.byType(CupertinoTextField), 'nuevo mensaje');
-    await t.tap(find.byIcon(CupertinoIcons.arrow_up));
-    await t.pumpAndSettle();
-    expect(find.text('nuevo mensaje'), findsOneWidget);
-    final m = chat.messagesOf('demo-equipo').last;
-    expect((m.text, m.status, m.isDemo), ('nuevo mensaje', ChatMessageStatus.pending, true));
+    // No hay campo de escribir ni botón de enviar: un mensaje nuevo quedaría pendiente para siempre.
+    expect(find.byType(CupertinoTextField), findsNothing);
+    expect(find.byIcon(CupertinoIcons.arrow_up), findsNothing);
+    expect(find.text('Conversación de demostración: no se pueden enviar mensajes.'), findsOneWidget);
+    final antes = chat.messagesOf('demo-equipo').length;
+    expect(await chat.send('demo-equipo', 'nuevo mensaje'), isNull);
+    expect(chat.messagesOf('demo-equipo').length, antes);
   });
 
   testWidgets('abrir la conversación pone a cero los no leídos', (t) async {

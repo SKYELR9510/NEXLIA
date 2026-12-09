@@ -99,12 +99,12 @@ void main() {
     expect(m.lastError, isNotNull);
   });
 
-  test('conversación de prueba: nunca se envía al servidor', () async {
+  test('conversación de prueba: no admite mensajes nuevos ni toca el servidor', () async {
     final api = FakeChatApi();
     final r = await withConversation(api, MemoryStore(), demo: true);
-    final m = await r.send('k1', 'hola');
-    expect(m!.isDemo, isTrue);
-    expect(m.status, ChatMessageStatus.pending);
+    expect(await r.send('k1', 'hola'), isNull);
+    expect(r.messagesOf('k1'), isEmpty);
+    expect(r.pendingCount('k1'), 0);
     expect(api.sentClientIds, isEmpty);
   });
 
