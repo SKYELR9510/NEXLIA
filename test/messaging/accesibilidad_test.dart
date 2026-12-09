@@ -1,6 +1,6 @@
 // Accesibilidad de la mensajería: nodos separados para texto y acciones, etiquetas,
 // teclado, tamaños táctiles, contraste y texto grande, en claro y oscuro.
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone/common.dart';
@@ -59,10 +59,10 @@ void main() {
       await t.pumpAndSettle();
       final button = find.bySemanticsLabel('Mostrar mis SMS aquí');
       expect(button, findsOneWidget);
-      expect(t.getSemantics(button), containsSemantics(isButton: true, hasTapAction: true, isEnabled: true));
+      expect(t.getSemantics(button), isSemantics(isButton: true, hasTapAction: true, isEnabled: true));
       final info = find.bySemanticsLabel(RegExp(r'^Ver tus SMS en NEXLIA\. Android ya permite'));
       expect(info, findsOneWidget);
-      expect(t.getSemantics(info), containsSemantics(isButton: false, hasTapAction: false));
+      expect(t.getSemantics(info), isSemantics(isButton: false, hasTapAction: false));
       expect(t.getSemantics(info).label.contains('Mostrar mis SMS aquí'), isFalse);
       h.dispose();
     });
@@ -73,12 +73,12 @@ void main() {
       await t.pumpWidget(app(MessagesPage(chat: chat, sms: sms)));
       await t.pumpAndSettle();
       expect(t.getSemantics(find.bySemanticsLabel('Filtro Todos')),
-          containsSemantics(isButton: true, isSelected: true, isInMutuallyExclusiveGroup: true, hasTapAction: true));
+          isSemantics(isButton: true, isSelected: true, isInMutuallyExclusiveGroup: true, hasTapAction: true));
       expect(t.getSemantics(find.bySemanticsLabel('Filtro SMS')),
-          containsSemantics(isButton: true, isSelected: false, hasTapAction: true));
+          isSemantics(isButton: true, isSelected: false, hasTapAction: true));
       await t.tap(find.text('SMS').first);
       await t.pumpAndSettle();
-      expect(t.getSemantics(find.bySemanticsLabel('Filtro SMS')), containsSemantics(isSelected: true));
+      expect(t.getSemantics(find.bySemanticsLabel('Filtro SMS')), isSemantics(isSelected: true));
       h.dispose();
     });
 
@@ -88,7 +88,7 @@ void main() {
       await t.pumpWidget(app(MessagesPage(chat: chat, sms: sms)));
       await t.pumpAndSettle();
       expect(t.getSemantics(find.bySemanticsLabel(RegExp(r'^Ana \(prueba\), NEXLIA Chat, conversación de prueba, 2 sin leer'))),
-          containsSemantics(isButton: true, hasTapAction: true));
+          isSemantics(isButton: true, hasTapAction: true));
       expect(find.bySemanticsLabel(RegExp(r'^\+51900000001, SMS, SIM 1 · Claro, 1 sin leer')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^\+51900000002, SMS, SIM no identificada')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Equipo NEXLIA \(prueba\).*1 pendiente de envío, hay mensajes no enviados')),
@@ -119,7 +119,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp(r'^Recibido, .*SIM 1 · Claro: Código de prueba 0000$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Enviado, .*SIM no identificada: Gracias$')), findsOneWidget);
-      expect(t.getSemantics(find.bySemanticsLabel('Responder en la app de SMS')), containsSemantics(isButton: true));
+      expect(t.getSemantics(find.bySemanticsLabel('Responder en la app de SMS')), isSemantics(isButton: true));
       h.dispose();
     });
 
@@ -130,9 +130,9 @@ void main() {
       await t.pumpWidget(app(MessagingSettingsPage(chat: chat, sms: sms)));
       await t.pumpAndSettle();
       expect(t.getSemantics(find.bySemanticsLabel(RegExp('Mostrar mis SMS en NEXLIA'))),
-          containsSemantics(hasToggledState: true, isToggled: true));
+          isSemantics(hasToggledState: true, isToggled: true));
       expect(t.getSemantics(find.bySemanticsLabel(RegExp('Conversaciones de prueba'))),
-          containsSemantics(hasToggledState: true, isToggled: true));
+          isSemantics(hasToggledState: true, isToggled: true));
       expect(find.bySemanticsLabel(RegExp(r'SIM[\s\S]*2 ranuras · 1 activa')), findsOneWidget);
       h.dispose();
     });

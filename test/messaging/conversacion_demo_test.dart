@@ -1,5 +1,5 @@
 // Conversaciones de prueba: no se puede escribir en ellas; las reales conservan el campo de envío.
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone/common.dart';
 import 'package:phone/messaging/chat_api.dart';

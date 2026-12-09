@@ -1,4 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../core/design/tokens.dart';
 import 'package:flutter/services.dart';
 
 import '../common.dart';
@@ -144,7 +146,7 @@ class ActionButton extends StatelessWidget {
           child: Text(text,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: filled ? const Color(0xFFFFFFFF) : c, fontSize: 15, fontWeight: FontWeight.w700)),
+                  color: filled ? Brand.white : c, fontSize: 15, fontWeight: FontWeight.w700)),
         ),
       ),
     );

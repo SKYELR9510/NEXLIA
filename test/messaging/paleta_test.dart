@@ -1,5 +1,5 @@
 // Contraste (WCAG 2.1 AA, 4,5:1) de los colores de mensajería con cada acento y tema.
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone/common.dart';
 import 'package:phone/messaging/palette.dart';

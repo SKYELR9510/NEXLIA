@@ -1,4 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../core/design/tokens.dart';
 
 import '../common.dart';
 import '../native.dart';
@@ -181,7 +183,7 @@ class _FilterChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       decoration: BoxDecoration(
         gradient: selected
-            ? LinearGradient(colors: [solidFor(Color.lerp(a, const Color(0xFF19E3FF), 0.65)!), chatSolid(context)])
+            ? LinearGradient(colors: [solidFor(Color.lerp(a, Brand.cyan, 0.65)!), chatSolid(context)])
             : null,
         color: selected ? null : fillColor(context),
         borderRadius: BorderRadius.circular(22),

@@ -1,7 +1,8 @@
 import 'dart:typed_data';
-import 'dart:ui';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 
 import 'native.dart';
 import 'sim_choice.dart';
@@ -19,10 +20,10 @@ class AppTheme {
   static final ValueNotifier<int> mode = ValueNotifier<int>(0);
   static final ValueNotifier<int> accent = ValueNotifier<int>(0);
   static const List<Color> accents = [
-    Color(0xFF1466FF),
-    Color(0xFF0B3FA8),
-    Color(0xFF34436B),
-    Color(0xFF7C8DB5),
+    Brand.electric,
+    Brand.blue700,
+    Brand.slate700,
+    Brand.slate400,
   ];
 
   static Future<void> load() async {
@@ -93,7 +94,7 @@ LinearGradient brandGradient(BuildContext c) {
   return LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color.lerp(a, const Color(0xFF19E3FF), 0.65)!, a],
+    colors: [Color.lerp(a, Brand.cyan, 0.65)!, a],
   );
 }
 
@@ -119,8 +120,8 @@ IconData callIcon(CallEntry e) => e.missed
     : (e.type == 2 ? CupertinoIcons.arrow_up_right : CupertinoIcons.arrow_down_left);
 
 Color callColor(BuildContext c, CallEntry e) => e.missed
-    ? const Color(0xFFFF3B30)
-    : (e.type == 2 ? secondaryColor(c) : const Color(0xFF12B83C));
+    ? Brand.danger
+    : (e.type == 2 ? secondaryColor(c) : Brand.success);
 
 /// Encabezado y pie pequeños para las secciones agrupadas.
 Widget sectionLabel(BuildContext c, String text) => Text(text,
@@ -129,13 +130,13 @@ Widget sectionLabel(BuildContext c, String text) => Text(text,
 
 bool isDark(BuildContext c) => CupertinoTheme.brightnessOf(c) == Brightness.dark;
 Color accentColor(BuildContext c) => CupertinoTheme.of(c).primaryColor;
-Color bgColor(BuildContext c) => isDark(c) ? const Color(0xFF050A16) : const Color(0xFFFFFFFF);
-Color groupedBg(BuildContext c) => isDark(c) ? const Color(0xFF050A16) : const Color(0xFFF4F7FC);
-Color cardColor(BuildContext c) => isDark(c) ? const Color(0xFF101A2E) : const Color(0xFFFFFFFF);
-Color fillColor(BuildContext c) => isDark(c) ? const Color(0xFF16213A) : const Color(0xFFEAF0FA);
-Color labelColor(BuildContext c) => isDark(c) ? const Color(0xFFFFFFFF) : const Color(0xFF0B1B3A);
-Color secondaryColor(BuildContext c) => isDark(c) ? const Color(0xFF93A0BC) : const Color(0xFF5E6B85);
-Color separatorColor(BuildContext c) => isDark(c) ? const Color(0x22FFFFFF) : const Color(0x16000000);
+Color bgColor(BuildContext c) => isDark(c) ? Brand.navy950 : Brand.white;
+Color groupedBg(BuildContext c) => isDark(c) ? Brand.navy950 : Brand.lightGrouped;
+Color cardColor(BuildContext c) => isDark(c) ? Brand.darkCard : Brand.white;
+Color fillColor(BuildContext c) => isDark(c) ? Brand.darkFill : Brand.lightFill;
+Color labelColor(BuildContext c) => isDark(c) ? Brand.white : Brand.inkLight;
+Color secondaryColor(BuildContext c) => isDark(c) ? Brand.mutedDark : Brand.mutedLight;
+Color separatorColor(BuildContext c) => isDark(c) ? Brand.separatorDark : Brand.separatorLight;
 
 /// Botón tipo píldora para filtros y accesos.
 class Pill extends StatelessWidget {
@@ -160,7 +161,7 @@ class Pill extends StatelessWidget {
             style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: selected ? const Color(0xFFFFFFFF) : labelColor(context))),
+                color: selected ? Brand.white : labelColor(context))),
       ),
     );
   }
@@ -302,7 +303,7 @@ class Avatar extends StatelessWidget {
               height: size,
               fit: BoxFit.cover,
               gaplessPlayback: true,
-              errorBuilder: (context, _, __) => _initials(context)),
+              errorBuilder: (context, _, _) => _initials(context)),
         );
       },
     );
@@ -319,7 +320,7 @@ class Avatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [accentColor(context).withOpacity(0.75), accentColor(context)],
+          colors: [accentColor(context).withValues(alpha: 0.75), accentColor(context)],
         ),
       ),
       child: known
@@ -329,71 +330,6 @@ class Avatar extends StatelessWidget {
                   fontSize: size * 0.4,
                   fontWeight: FontWeight.w600))
           : Icon(CupertinoIcons.person_fill, color: CupertinoColors.white, size: size * 0.55),
-    );
-  }
-}
-
-/// Título grande al estilo iOS.
-class LargeTitle extends StatelessWidget {
-  const LargeTitle(this.text, {super.key, this.trailing});
-  final String text;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(text,
-                style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                    color: labelColor(context))),
-          ),
-          if (trailing != null) trailing!,
-        ],
-      ),
-    );
-  }
-}
-
-/// Superficie translúcida con desenfoque.
-class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.radius = 32});
-  final Widget child;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-              color: const Color(0xFF000000).withOpacity(dark ? 0.45 : 0.14),
-              blurRadius: 24,
-              offset: const Offset(0, 8)),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              color: (dark ? const Color(0xFF2C2C2E) : const Color(0xFFFFFFFF)).withOpacity(0.72),
-              border: Border.all(
-                  color: const Color(0xFFFFFFFF).withOpacity(dark ? 0.14 : 0.6), width: 0.8),
-            ),
-            child: child,
-          ),
-        ),
-      ),
     );
   }
 }

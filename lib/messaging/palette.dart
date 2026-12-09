@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../core/design/tokens.dart';
 
 import '../common.dart';
 
@@ -22,33 +24,33 @@ double contrastRatio(Color a, Color b) {
 Color over(Color fg, double alpha, Color bg) => Color.lerp(bg, fg.withValues(alpha: 1), alpha)!;
 
 /// Oscurece [bg] hasta que [fg] alcance [min] de contraste.
-Color solidFor(Color bg, {Color fg = const Color(0xFFFFFFFF), double min = 4.5}) {
+Color solidFor(Color bg, {Color fg = Brand.white, double min = 4.5}) {
   var c = bg.withValues(alpha: 1);
   for (var i = 0; i < 20 && contrastRatio(fg, c) < min; i++) {
-    c = Color.lerp(c, const Color(0xFF000000), 0.08)!;
+    c = Color.lerp(c, Brand.black, 0.08)!;
   }
   return c;
 }
 
-const _white = Color(0xFFFFFFFF);
+const _white = Brand.white;
 
 /// Fondo sólido de NEXLIA Chat (burbuja propia, botón Enviar, contador) con texto blanco legible.
 Color chatSolid(BuildContext c) => solidFor(accentColor(c));
 
 /// Texto y etiquetas de NEXLIA Chat sobre fondo de pantalla o tinte.
-Color chatInk(BuildContext c) => isDark(c) ? const Color(0xFF6FA0FF) : const Color(0xFF0B4FD1);
+Color chatInk(BuildContext c) => isDark(c) ? Brand.chatInkDark : Brand.chatInkLight;
 
 /// Verde de SMS: sólido (fondos con texto blanco) y tinta (texto sobre tinte).
-const smsSolid = Color(0xFF0A7C5C);
-Color smsInk(BuildContext c) => isDark(c) ? const Color(0xFF4ADBA8) : const Color(0xFF07694D);
+const smsSolid = Brand.smsSolid;
+Color smsInk(BuildContext c) => isDark(c) ? Brand.smsInkDark : Brand.smsInkLight;
 
 /// Etiqueta PRUEBA.
-Color demoInk(BuildContext c) => isDark(c) ? const Color(0xFFFFB35C) : const Color(0xFF9A4A00);
-const demoTint = Color(0xFFFF9500);
+Color demoInk(BuildContext c) => isDark(c) ? Brand.demoInkDark : Brand.demoInkLight;
+const demoTint = Brand.demoTint;
 
 /// Mensaje no enviado: fondo con texto blanco y color de icono de aviso.
-const failedSolid = Color(0xFFC62828);
-Color failedInk(BuildContext c) => isDark(c) ? const Color(0xFFFF6B60) : const Color(0xFFD70015);
+const failedSolid = Brand.failedSolid;
+Color failedInk(BuildContext c) => isDark(c) ? Brand.failedInkDark : Brand.failedInkLight;
 
 /// Opacidad del tinte de los avisos: con 0,08 el texto secundario supera 4,5:1 con todos los acentos.
 const bannerTint = 0.08;
