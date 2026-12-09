@@ -2,7 +2,7 @@
 
 **Rama:** `integracion/p0` (creada desde `main` @ `808f61e`)\
 **Fecha:** 12–13 de noviembre de 2026\
-**Estado:** lista para revisión final. **No fusionada.**
+**Estado:** **fusionada en `main`** (PR #7, `6cca168`, 13-nov-2026) y publicada como v1.0.14. Este informe describe la situación al preparar la integración; la sección 10 se actualizó con el estado real.
 
 ---
 
@@ -245,7 +245,9 @@ Resultados por emulador ([ejecución 43356527657](https://github.com/SKYELR9510/
 
 ## 10. Estado de la rama `main`
 
-- `main` sigue en `808f61e` ("Rediseno: marcador con sugerencias, recientes por dia, ficha de contacto y llamada con foto de fondo"). No se modificó.
-- Ningún PR se fusionó: #1–#6 siguen abiertos.
-- No se creó ninguna Release; la última sigue siendo `v1.0.13`.
-- Integrar esta rama en `main` equivale a fusionar los seis PR. Al hacerlo, `apk.yml` ejecutará la verificación y, si pasa, publicará la siguiente versión oficial (`1.0.<n>`, con versionCode mayor que 13).
+*Actualizado el 9-dic-2026. Lo que decía este apartado al preparar la integración (main en `808f61e`, PR abiertos, sin Release) dejó de ser cierto al fusionar.*
+
+- `main` está en `6cca168` ("Merge PR #7: integración P0"), con los seis PR incorporados. Los PR #2 a #6 se cerraron al integrarse; el #1 y el #7 figuran como fusionados.
+- `apk.yml` ejecutó la verificación y publicó la **v1.0.14** el 13-nov-2026 (la anterior era la v1.0.13).
+- Las ramas `tmp/*` mencionadas en la sección 7 siguen sin borrar.
+- Lo posterior a P0 (mensajería, seguridad del chat, Fase 1 visual) se sigue en los PR #8, #9 y #10, todos en borrador y sin fusionar.
