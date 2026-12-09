@@ -167,6 +167,7 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
   Future<void> _send() async {
     final t = text.text;
     if (t.trim().isEmpty) return;
+    if (widget.chat.conversation(widget.conversationId)?.isDemo ?? false) return;
     text.clear();
     await widget.chat.send(widget.conversationId, t);
   }
@@ -204,7 +205,10 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
                           children: [for (final m in msgs.reversed) _message(context, m)],
                         ),
                 ),
-                _Composer(controller: text, color: chatSolid(context), onSend: _send, hint: 'Mensaje de NEXLIA Chat'),
+                if (conv?.isDemo ?? false)
+                  const _DemoBar()
+                else
+                  _Composer(controller: text, color: chatSolid(context), onSend: _send, hint: 'Mensaje de NEXLIA Chat'),
               ],
             ),
           ),
@@ -240,6 +244,39 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
             onPressed: () => widget.chat.retry(m.clientId),
           ),
       ],
+    );
+  }
+}
+
+/// Sustituye al campo de escribir en las conversaciones de prueba: no se puede enviar nada.
+class _DemoBar extends StatelessWidget {
+  const _DemoBar();
+
+  @override
+  Widget build(BuildContext context) {
+    const texto = 'Conversación de demostración: no se pueden enviar mensajes.';
+    return Semantics(
+      container: true,
+      label: texto,
+      child: ExcludeSemantics(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: bgColor(context),
+            border: Border(top: BorderSide(color: separatorColor(context), width: 0.6)),
+          ),
+          child: Row(
+            children: [
+              Icon(CupertinoIcons.lab_flask, size: 18, color: secondaryColor(context)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(texto, style: TextStyle(fontSize: 15, color: secondaryColor(context))),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

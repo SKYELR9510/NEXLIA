@@ -97,14 +97,16 @@ void main() {
       h.dispose();
     });
 
-    testWidgets('conversación: cada mensaje es un nodo con remitente y estado; enviar es un botón', (t) async {
+    testWidgets('conversación de prueba: cada mensaje es un nodo con remitente y estado; no hay envío', (t) async {
       final h = t.ensureSemantics();
       final (chat, _, _) = await repos();
       await t.pumpWidget(app(ChatConversationPage(chat: chat, conversationId: 'demo-equipo')));
       await t.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp(r'^Tú, .*: Te paso el resumen de la reunión\.\. Entregado$')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Recibido, ')), findsOneWidget);
-      expect(t.getSemantics(find.bySemanticsLabel('Enviar mensaje')), containsSemantics(isButton: true, hasTapAction: true));
+      // Conversación de prueba: sin campo de escribir ni botón de enviar, con el motivo a la vista.
+      expect(find.bySemanticsLabel('Enviar mensaje'), findsNothing);
+      expect(find.bySemanticsLabel('Conversación de demostración: no se pueden enviar mensajes.'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^NEXLIA Chat\. Mensajes por Internet')), findsOneWidget);
       h.dispose();
     });

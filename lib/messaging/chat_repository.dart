@@ -146,6 +146,8 @@ class ChatRepository extends ChangeNotifier {
     final body = text.trim();
     final conv = conversation(conversationId);
     if (body.isEmpty || conv == null) return null;
+    // Las conversaciones de prueba no admiten mensajes nuevos: quedarían pendientes para siempre.
+    if (conv.isDemo) return null;
     final m = ChatMessage(
       clientId: _newId(),
       conversationId: conversationId,
