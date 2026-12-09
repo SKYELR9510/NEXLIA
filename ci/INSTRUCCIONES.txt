@@ -1,4 +1,5 @@
-NEXLIA - APK de validacion Fase 1 (PR #8 mensajeria + PR #9 seguridad del chat)
+NEXLIA - APK de validacion Fase 1 b (PR #8 mensajeria + PR #9 seguridad del chat)
+Incluye: conversaciones de prueba sin envio, hora de la bandeja sin desborde con texto grande.
 
 Instalacion (sin desinstalar la version actual)
 1. Inicia sesion en github.com y descarga el artefacto NEXLIA-validacion-Fase1 (zip).
@@ -41,8 +42,11 @@ C. Mensajes: SMS (solo lectura)
 
 D. Mensajes: Chat (demo local)
 [ ] Mas > Mensajes: activar conversaciones de prueba (etiqueta PRUEBA).
-[ ] Enviar mensajes en una demo; cerrar la app a la fuerza y reabrir: siguen ahi (cifrado).
-[ ] Aviso claro de que no hay servidor; nada se envia a Internet.
+[ ] En "Equipo NEXLIA (prueba)" hay mensajes de EJEMPLO ya sembrados con estados Entregado,
+    Enviado, No enviado y Pendiente: es normal, no son envios reales.
+[ ] En las conversaciones de prueba NO hay campo de escribir: se lee "Conversacion de
+    demostracion: no se pueden enviar mensajes." (nada queda pendiente por tu culpa).
+[ ] Cierra la app a la fuerza y reabrela: las conversaciones de prueba siguen ahi (cifrado).
 [ ] Desactivar la demo: se borran.
 [ ] Respaldo/restauracion: NO se restauran mensajes ni preferencias de ui (esperado por
     reglas de respaldo). Anota que preferencias se pierden en un telefono nuevo.

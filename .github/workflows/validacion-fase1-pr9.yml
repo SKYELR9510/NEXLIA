@@ -34,7 +34,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > android/app/nexlia.keystore
           flutter pub get --enforce-lockfile
           # versionCode 14 = v1.0.14: se instala encima; la proxima oficial (run_number > 14) encima de esta.
-          flutter build apk --release --build-name=1.0.14-validacion-fase1 --build-number=14
+          flutter build apk --release --build-name=1.0.14-validacion-fase1b --build-number=14
           rm -f android/app/nexlia.keystore
           mkdir out
           cp build/app/outputs/flutter-apk/app-release.apk out/NEXLIA-validacion-Fase1.apk
