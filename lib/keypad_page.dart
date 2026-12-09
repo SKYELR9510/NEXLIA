@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 import 'package:flutter/services.dart';
 
 import 'common.dart';
@@ -235,7 +237,7 @@ class _KeypadPageState extends State<KeypadPage> {
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.5,
-                            color: Color(0xFFFFFFFF))),
+                            color: Brand.white)),
                   ),
                   const Spacer(),
                   CupertinoButton(
@@ -264,11 +266,10 @@ class _KeypadPageState extends State<KeypadPage> {
                     ? null
                     : CupertinoButton(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        minSize: 36,
                         onPressed: () {
                           search.clear();
                           focus.unfocus();
-                        },
+                        }, minimumSize: Size(36, 36),
                         child: Icon(CupertinoIcons.clear_circled_solid,
                             size: 20, color: secondaryColor(context)),
                       ),
@@ -323,8 +324,7 @@ class _KeypadPageState extends State<KeypadPage> {
                     return Center(
                       child: CupertinoButton(
                         padding: EdgeInsets.zero,
-                        minSize: 30,
-                        onPressed: _add,
+                        onPressed: _add, minimumSize: Size(30, 30),
                         child: const Text('Añadir a contactos', style: TextStyle(fontSize: 15)),
                       ),
                     );
@@ -381,10 +381,10 @@ class _KeypadPageState extends State<KeypadPage> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF3EE06A), Color(0xFF12B83C)],
+                          colors: [Brand.successLight, Brand.success],
                         ),
                         boxShadow: [
-                          BoxShadow(color: Color(0x5512B83C), blurRadius: 16, offset: Offset(0, 6)),
+                          BoxShadow(color: Brand.successGlow, blurRadius: 16, offset: Offset(0, 6)),
                         ],
                       ),
                       child:
@@ -451,7 +451,7 @@ class _DialKeyState extends State<_DialKey> {
         height: widget.size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: down ? accentColor(context).withOpacity(0.28) : fillColor(context),
+          color: down ? accentColor(context).withValues(alpha: 0.28) : fillColor(context),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

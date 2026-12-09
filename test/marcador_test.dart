@@ -1,7 +1,7 @@
 // Prueba de humo (Fase 0): el marcador se dibuja y las teclas escriben el número.
 // No llama a la parte nativa: los canales no existen en el entorno de pruebas
 // y Native.* devuelve valores por defecto.
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone/common.dart';
 import 'package:phone/keypad_page.dart';

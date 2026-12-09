@@ -1,4 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 
 import 'common.dart';
 import 'contacts_page.dart';
@@ -148,7 +150,7 @@ class _RecentsPageState extends State<RecentsPage> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: labels.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, i) => Center(
                       child: Pill(labels[i],
                           selected: filter == i, onTap: () => setState(() => filter = i)),
@@ -216,7 +218,7 @@ class _RecentsPageState extends State<RecentsPage> {
                                                         fontSize: 17,
                                                         fontWeight: FontWeight.w600,
                                                         color: e.missed
-                                                            ? const Color(0xFFFF3B30)
+                                                            ? Brand.danger
                                                             : labelColor(context))),
                                               ),
                                               if (g.count > 1)
@@ -248,8 +250,7 @@ class _RecentsPageState extends State<RecentsPage> {
                                     if (e.number.isNotEmpty)
                                       CupertinoButton(
                                         padding: const EdgeInsets.symmetric(horizontal: 14),
-                                        minSize: 40,
-                                        onPressed: () => callNumber(context, e.number),
+                                        onPressed: () => callNumber(context, e.number), minimumSize: Size(40, 40),
                                         child: const Icon(CupertinoIcons.phone_fill, size: 23),
                                       ),
                                   ],
@@ -274,13 +275,13 @@ class _RecentsPageState extends State<RecentsPage> {
                     gradient: brandGradient(context),
                     boxShadow: [
                       BoxShadow(
-                          color: accentColor(context).withOpacity(0.4),
+                          color: accentColor(context).withValues(alpha: 0.4),
                           blurRadius: 14,
                           offset: const Offset(0, 6)),
                     ],
                   ),
                   child: const Icon(CupertinoIcons.circle_grid_3x3_fill,
-                      color: Color(0xFFFFFFFF), size: 24),
+                      color: Brand.white, size: 24),
                 ),
               ),
             ),

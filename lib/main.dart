@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 import 'package:flutter/services.dart';
 
 import 'call_screen.dart';
@@ -45,11 +47,11 @@ class PhoneApp extends StatelessWidget {
                 (m == 0 && MediaQuery.platformBrightnessOf(context) == Brightness.dark);
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
-                statusBarColor: const Color(0x00000000),
+                statusBarColor: Brand.transparent,
                 statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
                 statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-                systemNavigationBarColor: const Color(0x00000000),
-                systemNavigationBarDividerColor: const Color(0x00000000),
+                systemNavigationBarColor: Brand.transparent,
+                systemNavigationBarDividerColor: Brand.transparent,
                 systemNavigationBarContrastEnforced: false,
                 systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
               ),
@@ -172,15 +174,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                         margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                            color: const Color(0xFF12B83C), borderRadius: BorderRadius.circular(16)),
+                            color: Brand.success, borderRadius: BorderRadius.circular(16)),
                         child: const Row(
                           children: [
-                            Icon(CupertinoIcons.phone_fill, color: Color(0xFFFFFFFF), size: 18),
+                            Icon(CupertinoIcons.phone_fill, color: Brand.white, size: 18),
                             SizedBox(width: 10),
                             Expanded(
                               child: Text('Llamada en curso · toca para volver',
                                   style: TextStyle(
-                                      color: Color(0xFFFFFFFF),
+                                      color: Brand.white,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600)),
                             ),
@@ -290,7 +292,7 @@ class _Splash extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0A2A6E), Color(0xFF030814), Color(0xFF0B3FA8)],
+          colors: [Brand.navy800, Brand.navy980, Brand.blue700],
           stops: [0, 0.55, 1],
         ),
       ),
@@ -301,12 +303,12 @@ class _Splash extends StatelessWidget {
           const SizedBox(height: 26),
           const Text('NEXLIA',
               style: TextStyle(
-                  color: Color(0xFFFFFFFF),
+                  color: Brand.white,
                   fontSize: 44,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 2)),
           const SizedBox(height: 6),
-          const Text('Conecta mejor', style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 18)),
+          const Text('Conecta mejor', style: TextStyle(color: Brand.white80, fontSize: 18)),
           const SizedBox(height: 60),
         ],
       ),
@@ -323,7 +325,7 @@ class _DefaultBanner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
       padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
       decoration: BoxDecoration(
-        color: CupertinoColors.systemOrange.resolveFrom(context).withOpacity(0.16),
+        color: CupertinoColors.systemOrange.resolveFrom(context).withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(

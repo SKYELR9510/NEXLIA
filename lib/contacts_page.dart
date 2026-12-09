@@ -1,4 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 
 import 'common.dart';
 import 'native.dart';
@@ -335,7 +337,7 @@ class _ContactDetailState extends State<ContactDetail> {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: color.withOpacity(0.16)),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.16)),
               child: Icon(icon, color: color, size: 25),
             ),
             const SizedBox(height: 7),
@@ -386,7 +388,7 @@ class _ContactDetailState extends State<ContactDetail> {
   Widget _danger(String text, VoidCallback onTap) => _line(
       Row(children: [
         Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 16, color: Color(0xFFFF3B30)))),
+            child: Text(text, style: const TextStyle(fontSize: 16, color: Brand.danger))),
       ]),
       onTap: onTap);
 
@@ -443,7 +445,7 @@ class _ContactDetailState extends State<ContactDetail> {
                 child: Text('Bloqueado',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFFF3B30))),
+                        fontSize: 13, fontWeight: FontWeight.w700, color: Brand.danger)),
               ),
             const SizedBox(height: 20),
             if (mainNumber.isNotEmpty)
@@ -451,15 +453,15 @@ class _ContactDetailState extends State<ContactDetail> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    _action(CupertinoIcons.phone_fill, 'Llamar', const Color(0xFF1FC24A),
+                    _action(CupertinoIcons.phone_fill, 'Llamar', Brand.successBright,
                         () => callNumber(context, mainNumber)),
                     _action(CupertinoIcons.chat_bubble_fill, 'Mensaje', accentColor(context),
                         () => Native.sendSms(mainNumber)),
-                    _action(CupertinoIcons.chat_bubble_2_fill, 'WhatsApp', const Color(0xFF25D366),
+                    _action(CupertinoIcons.chat_bubble_2_fill, 'WhatsApp', Brand.whatsapp,
                         () => Native.openWhatsApp(mainNumber)),
                     if (contact != null)
                       _action(contact.starred ? CupertinoIcons.star_fill : CupertinoIcons.star,
-                          'Favorito', const Color(0xFFFFB300), _toggleStar)
+                          'Favorito', Brand.favorite, _toggleStar)
                     else
                       _action(CupertinoIcons.person_add, 'Añadir', accentColor(context), _addContact),
                   ],

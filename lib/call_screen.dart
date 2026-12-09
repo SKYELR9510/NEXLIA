@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import 'core/design/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
@@ -31,8 +32,8 @@ class CallScreen extends StatefulWidget {
     _open = true;
     n
         .push(PageRouteBuilder<void>(
-          pageBuilder: (_, __, ___) => CallScreen(initial: state),
-          transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+          pageBuilder: (_, _, _) => CallScreen(initial: state),
+          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
           transitionDuration: const Duration(milliseconds: 220),
         ))
         .then((_) {
@@ -156,11 +157,11 @@ class _CallScreenState extends State<CallScreen> {
       child: CupertinoPageScaffold(
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
-            statusBarColor: Color(0x00000000),
+            statusBarColor: Brand.transparent,
             statusBarIconBrightness: Brightness.light,
             statusBarBrightness: Brightness.dark,
-            systemNavigationBarColor: Color(0x00000000),
-            systemNavigationBarDividerColor: Color(0x00000000),
+            systemNavigationBarColor: Brand.transparent,
+            systemNavigationBarDividerColor: Brand.transparent,
             systemNavigationBarContrastEnforced: false,
             systemNavigationBarIconBrightness: Brightness.light,
           ),
@@ -171,7 +172,7 @@ class _CallScreenState extends State<CallScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF0A2A6E), Color(0xFF040A18), Color(0xFF0B2F7A)],
+                colors: [Brand.navy800, Brand.navy990, Brand.navy700],
                 stops: [0, 0.55, 1],
               ),
             ),
@@ -186,7 +187,7 @@ class _CallScreenState extends State<CallScreen> {
                 else if (bg.isNotEmpty)
                   Positioned.fill(
                     child: Image.file(File(bg),
-                        fit: BoxFit.cover, errorBuilder: (context, _, __) => const SizedBox()),
+                        fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox()),
                   )
                 else if (photoContact != null)
                   Positioned.fill(child: _BlurPhoto(contact: photoContact)),
@@ -198,7 +199,7 @@ class _CallScreenState extends State<CallScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x99000000), Color(0x33000000), Color(0xB3000000)],
+                          colors: [Brand.black60, Brand.black20, Brand.black70],
                           stops: [0, 0.4, 1],
                         ),
                       ),
@@ -215,11 +216,11 @@ class _CallScreenState extends State<CallScreen> {
                       style: TextStyle(
                           fontSize: state == 'active' ? 24 : 18,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xE6FFFFFF))),
+                          color: Brand.white90)),
                   const SizedBox(height: 22),
                   Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Brand.white20),
                     child: Avatar(name, size: 132, contact: AppData.i.contactFor(number)),
                   ),
                   const SizedBox(height: 18),
@@ -239,7 +240,7 @@ class _CallScreenState extends State<CallScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(number,
-                          style: const TextStyle(fontSize: 17, color: Color(0x99FFFFFF))),
+                          style: const TextStyle(fontSize: 17, color: Brand.white60)),
                     ),
                   if (sim.isNotEmpty && !choosingSim)
                     Padding(
@@ -247,7 +248,7 @@ class _CallScreenState extends State<CallScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(
-                            color: const Color(0x2EFFFFFF), borderRadius: BorderRadius.circular(12)),
+                            color: Brand.white18, borderRadius: BorderRadius.circular(12)),
                         child: Text(sim,
                             style: const TextStyle(
                                 fontSize: 13,
@@ -260,10 +261,10 @@ class _CallScreenState extends State<CallScreen> {
                       margin: const EdgeInsets.only(top: 14),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
-                          color: const Color(0x33FF453A), borderRadius: BorderRadius.circular(20)),
+                          color: Brand.dangerOverlay, borderRadius: BorderRadius.circular(20)),
                       child: Text('Posible spam · $spam',
                           style: const TextStyle(
-                              color: Color(0xFFFF6961), fontSize: 14, fontWeight: FontWeight.w600)),
+                              color: Brand.dangerSoft, fontSize: 14, fontWeight: FontWeight.w600)),
                     ),
                   const Spacer(),
                   if (choosingSim)
@@ -280,15 +281,15 @@ class _CallScreenState extends State<CallScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _round(CupertinoIcons.phone_down_fill, const Color(0xFFFF3B30), 'Rechazar',
+                          _round(CupertinoIcons.phone_down_fill, Brand.danger, 'Rechazar',
                               Native.hangup),
-                          _round(CupertinoIcons.phone_fill, const Color(0xFF1FC24A), 'Aceptar',
+                          _round(CupertinoIcons.phone_fill, Brand.successBright, 'Aceptar',
                               Native.answer),
                         ],
                       ),
                     )
                   else if (!ended)
-                    _round(CupertinoIcons.phone_down_fill, const Color(0xFFFF3B30),
+                    _round(CupertinoIcons.phone_down_fill, Brand.danger,
                         choosingSim ? 'Cancelar' : (keypad ? 'Ocultar teclado' : 'Finalizar'),
                         Native.hangup,
                         onLabelTap: keypad ? () => setState(() => keypad = false) : null),
@@ -355,10 +356,10 @@ class _CallScreenState extends State<CallScreen> {
                 height: 70,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: on ? CupertinoColors.white : const Color(0x2EFFFFFF),
+                  color: on ? CupertinoColors.white : Brand.white18,
                 ),
                 child: Icon(icon,
-                    size: 28, color: on ? const Color(0xFF0A2A6E) : CupertinoColors.white),
+                    size: 28, color: on ? Brand.navy800 : CupertinoColors.white),
               ),
               const SizedBox(height: 8),
               Text(text,
@@ -375,7 +376,7 @@ class _CallScreenState extends State<CallScreen> {
   Widget _quickReply() {
     return CupertinoButton(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-      color: const Color(0x33FFFFFF),
+      color: Brand.white20,
       borderRadius: BorderRadius.circular(22),
       onPressed: () async {
         const options = [
@@ -484,7 +485,7 @@ class _CallScreenState extends State<CallScreen> {
           if (accounts.isEmpty)
             const Text('No se pudieron leer las SIM del teléfono.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 15)),
+                style: TextStyle(color: Brand.white70, fontSize: 15)),
           for (final a in accounts)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -498,7 +499,7 @@ class _CallScreenState extends State<CallScreen> {
                   height: 64,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                      color: const Color(0x2EFFFFFF), borderRadius: BorderRadius.circular(18)),
+                      color: Brand.white18, borderRadius: BorderRadius.circular(18)),
                   child: Row(
                     children: [
                       Container(
@@ -509,7 +510,7 @@ class _CallScreenState extends State<CallScreen> {
                             shape: BoxShape.circle, color: CupertinoColors.white),
                         child: Text('${a.slot}',
                             style: const TextStyle(
-                                color: Color(0xFF0A2A6E),
+                                color: Brand.navy800,
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700)),
                       ),
@@ -528,7 +529,7 @@ class _CallScreenState extends State<CallScreen> {
                                     fontWeight: FontWeight.w600)),
                             if (a.number.isNotEmpty)
                               Text(a.number,
-                                  style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13)),
+                                  style: const TextStyle(color: Brand.white60, fontSize: 13)),
                           ],
                         ),
                       ),
@@ -577,7 +578,7 @@ class _CallScreenState extends State<CallScreen> {
                         height: 70,
                         alignment: Alignment.center,
                         decoration:
-                            const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+                            const BoxDecoration(shape: BoxShape.circle, color: Brand.white20),
                         child: Text(keys[r * 3 + c],
                             style: const TextStyle(color: CupertinoColors.white, fontSize: 30)),
                       ),
@@ -676,7 +677,7 @@ class _BlurPhoto extends StatelessWidget {
                   width: double.infinity,
                   height: double.infinity,
                   gaplessPlayback: true,
-                  errorBuilder: (context, _, __) => const SizedBox()),
+                  errorBuilder: (context, _, _) => const SizedBox()),
             ),
           ),
         );
