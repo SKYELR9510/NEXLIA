@@ -43,11 +43,16 @@ En Ajustes > Apps > NEXLIA > Otros permisos, activa **Mostrar en pantalla de blo
 
 ## Base de datos en línea (carpeta `servidor`)
 
-1. En tu hosting crea una base MySQL y ejecuta `schema.sql`.
-2. Edita los datos de conexión y la clave al inicio de `spam_api.php` y súbelo. Debe abrirse por **https**.
-3. En la app: Spam > Servidor, escribe la dirección y la clave, y toca **Probar conexión**.
+Requiere PHP 8.0+ y MySQL 5.7+ o MariaDB 10.3+, siempre por **https**.
 
-La base empieza vacía y se llena con los reportes hechos desde la app.
+1. Copia `config.example.php` como `nexlia_spam_config.php` **una carpeta por encima de la pública** (o como `config.php` junto a `spam_api.php`) y completa la base de datos y una clave larga. Ese archivo no se sube al repositorio.
+2. Crea las tablas: `php migrar.php` (aplica `schema.sql` y `migraciones/*.sql` pendientes). Sin consola, ejecuta esos `.sql` en orden desde phpMyAdmin.
+3. Sube `spam_api.php` y, en la app: Spam > Servidor, escribe la dirección y la clave, y toca **Probar conexión**.
+4. Cuando todos tus teléfonos usen una versión de la app que envíe la clave por cabecera, pon `clave_en_url => false` para que la clave deje de quedar en los registros del servidor.
+
+Protecciones: límites de frecuencia por IP (se guarda una huella, no la IP) y por dispositivo, los reportes caducan a los 180 días salvo los números confirmados a mano, y `apelar` guarda solicitudes para revisión manual (nunca quita un número solo). Para confirmar un número a mano: `UPDATE spam_numeros SET confirmado = 1 WHERE numero = '…'`.
+
+Pruebas: `php servidor/tests/api_test.php` (necesita una base de datos de pruebas; ver variables `TEST_DB_*` al inicio del archivo). La base empieza vacía y se llena con los reportes hechos desde la app.
 
 ## Archivos
 
