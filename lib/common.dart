@@ -1,11 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
-
-import 'core/design/tokens.dart';
 
 import 'native.dart';
 import 'sim_choice.dart';
+
+export 'core/design/components.dart';
+export 'core/design/theme.dart';
+export 'core/navigation.dart';
 
 /// Número que se está escribiendo en el teclado (compartido entre pantallas).
 final ValueNotifier<String> dialText = ValueNotifier<String>('');
@@ -13,30 +13,6 @@ final ValueNotifier<String> dialText = ValueNotifier<String>('');
 /// Pestaña activa: 0 Teléfono, 1 Contactos, 2 Recientes, 3 Mensajes, 4 Más.
 /// (El Buzón de voz está en Más desde la Fase 1.)
 final ValueNotifier<int> homeTab = ValueNotifier<int>(0);
-
-/// Apariencia elegida por el usuario.
-class AppTheme {
-  /// 0 automático (sigue al teléfono), 1 claro, 2 oscuro.
-  static final ValueNotifier<int> mode = ValueNotifier<int>(0);
-  static final ValueNotifier<int> accent = ValueNotifier<int>(0);
-  static const List<Color> accents = [Brand.electric, Brand.blue700, Brand.slate700, Brand.slate400];
-
-  static Future<void> load() async {
-    mode.value = int.tryParse(await Native.getPref('theme_mode') ?? '') ?? 0;
-    final a = int.tryParse(await Native.getPref('theme_accent') ?? '') ?? 0;
-    accent.value = a >= 0 && a < accents.length ? a : 0;
-  }
-
-  static void setMode(int m) {
-    mode.value = m;
-    Native.setPref('theme_mode', '$m');
-  }
-
-  static void setAccent(int a) {
-    accent.value = a;
-    Native.setPref('theme_accent', '$a');
-  }
-}
 
 /// Personalización de la pantalla de llamada.
 class CallStyle {
@@ -82,146 +58,6 @@ class CallStyle {
 
 /// Espacio que ocupa la barra inferior, incluida la barra de navegación del sistema.
 double barSpace(BuildContext c) => 68 + MediaQuery.of(c).padding.bottom;
-
-/// Degradado de marca: del celeste del icono al color de tema elegido.
-LinearGradient brandGradient(BuildContext c) {
-  final a = accentColor(c);
-  return LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color.lerp(a, Brand.cyan, 0.65)!, a],
-  );
-}
-
-String callKind(CallEntry e) {
-  switch (e.type) {
-    case 1:
-      return 'Entrante';
-    case 2:
-      return 'Saliente';
-    case 3:
-      return 'Perdida';
-    case 5:
-      return 'Rechazada';
-    case 6:
-      return 'Bloqueada';
-    default:
-      return 'Llamada';
-  }
-}
-
-IconData callIcon(CallEntry e) =>
-    e.missed ? CupertinoIcons.xmark : (e.type == 2 ? CupertinoIcons.arrow_up_right : CupertinoIcons.arrow_down_left);
-
-Color callColor(BuildContext c, CallEntry e) =>
-    e.missed ? Brand.danger : (e.type == 2 ? secondaryColor(c) : Brand.success);
-
-/// Encabezado y pie pequeños para las secciones agrupadas.
-Widget sectionLabel(BuildContext c, String text) => Text(
-  text,
-  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, letterSpacing: 0, color: secondaryColor(c)),
-);
-
-bool isDark(BuildContext c) => CupertinoTheme.brightnessOf(c) == Brightness.dark;
-Color accentColor(BuildContext c) => CupertinoTheme.of(c).primaryColor;
-Color bgColor(BuildContext c) => isDark(c) ? Brand.navy950 : Brand.white;
-Color groupedBg(BuildContext c) => isDark(c) ? Brand.navy950 : Brand.lightGrouped;
-Color cardColor(BuildContext c) => isDark(c) ? Brand.darkCard : Brand.white;
-Color fillColor(BuildContext c) => isDark(c) ? Brand.darkFill : Brand.lightFill;
-Color labelColor(BuildContext c) => isDark(c) ? Brand.white : Brand.inkLight;
-Color secondaryColor(BuildContext c) => isDark(c) ? Brand.mutedDark : Brand.mutedLight;
-Color separatorColor(BuildContext c) => isDark(c) ? Brand.separatorDark : Brand.separatorLight;
-
-/// Botón tipo píldora para filtros y accesos.
-class Pill extends StatelessWidget {
-  const Pill(this.text, {super.key, required this.selected, required this.onTap});
-  final String text;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          gradient: selected ? brandGradient(context) : null,
-          color: selected ? null : fillColor(context),
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: selected ? Brand.white : labelColor(context),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Título de pantalla con acción opcional a la derecha.
-class ScreenTitle extends StatelessWidget {
-  const ScreenTitle(this.text, {super.key, this.trailing});
-  final String text;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 8, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: labelColor(context)),
-            ),
-          ),
-          if (trailing != null) trailing! else const SizedBox(height: 44),
-        ],
-      ),
-    );
-  }
-}
-
-/// Campo de búsqueda redondeado.
-class SearchPill extends StatelessWidget {
-  const SearchPill({super.key, required this.placeholder, required this.onChanged});
-  final String placeholder;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: CupertinoTextField(
-        placeholder: placeholder,
-        onChanged: onChanged,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-        prefix: Padding(
-          padding: const EdgeInsets.only(left: 14),
-          child: Icon(CupertinoIcons.search, size: 20, color: labelColor(context)),
-        ),
-        placeholderStyle: TextStyle(color: secondaryColor(context), fontSize: 16),
-        style: TextStyle(color: labelColor(context), fontSize: 16),
-        decoration: BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(24)),
-      ),
-    );
-  }
-}
-
-String initials(String name) {
-  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-  if (parts.isEmpty) return '#';
-  final a = parts.first.characters.first.toUpperCase();
-  if (parts.length == 1) return a;
-  return a + parts.last.characters.first.toUpperCase();
-}
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -273,61 +109,6 @@ String formatDuration(int seconds) {
   final m = seconds ~/ 60, s = seconds % 60;
   if (m >= 60) return '${m ~/ 60}:${_two(m % 60)}:${_two(s)}';
   return '${_two(m)}:${_two(s)}';
-}
-
-class Avatar extends StatelessWidget {
-  const Avatar(this.name, {super.key, this.size = 40, this.contact});
-  final String name;
-  final double size;
-
-  /// Si el contacto tiene foto en la agenda, se muestra en lugar de las iniciales.
-  final Contact? contact;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = contact;
-    if (c == null || !c.hasPhoto) return _initials(context);
-    return FutureBuilder<Uint8List?>(
-      future: Native.contactPhoto(c.id, big: size > 90),
-      builder: (context, snap) {
-        final bytes = snap.data;
-        if (bytes == null || bytes.isEmpty) return _initials(context);
-        return ClipOval(
-          child: Image.memory(
-            bytes,
-            width: size,
-            height: size,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            errorBuilder: (context, _, _) => _initials(context),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _initials(BuildContext context) {
-    final known = name.trim().isNotEmpty;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [accentColor(context).withValues(alpha: 0.75), accentColor(context)],
-        ),
-      ),
-      child: known
-          ? Text(
-              initials(name),
-              style: TextStyle(color: CupertinoColors.white, fontSize: size * 0.4, fontWeight: FontWeight.w600),
-            )
-          : Icon(CupertinoIcons.person_fill, color: CupertinoColors.white, size: size * 0.55),
-    );
-  }
 }
 
 Future<void> showMessage(BuildContext context, String title, [String? body]) {

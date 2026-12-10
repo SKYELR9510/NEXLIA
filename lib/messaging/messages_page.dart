@@ -60,12 +60,11 @@ class _MessagesPageState extends State<MessagesPage> {
   }
 
   void _open(InboxItem i) {
-    Navigator.of(context, rootNavigator: true).push(
-      CupertinoPageRoute<void>(
-        builder: (_) => i.channel == MessageChannel.chat
-            ? ChatConversationPage(chat: widget.chat, conversationId: i.id)
-            : SmsThreadPage(sms: widget.sms, threadId: i.id, title: i.title, address: i.address),
-      ),
+    pushPage(
+      context,
+      i.channel == MessageChannel.chat
+          ? ChatConversationPage(chat: widget.chat, conversationId: i.id)
+          : SmsThreadPage(sms: widget.sms, threadId: i.id, title: i.title, address: i.address),
     );
   }
 
