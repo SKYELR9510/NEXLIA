@@ -24,16 +24,15 @@ class SimInfo {
   final int slot;
 
   static SimInfo fromMap(Map m) => SimInfo(
-        (m['key'] ?? '').toString(),
-        (m['label'] ?? '').toString(),
-        (m['number'] ?? '').toString(),
-        (m['slot'] as num?)?.toInt() ?? 0,
-      );
+    (m['key'] ?? '').toString(),
+    (m['label'] ?? '').toString(),
+    (m['number'] ?? '').toString(),
+    (m['slot'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class CallEntry {
-  CallEntry(this.id, this.number, this.name, this.type, this.date, this.duration,
-      {this.account = ''});
+  CallEntry(this.id, this.number, this.name, this.type, this.date, this.duration, {this.account = ''});
   final int id;
   final String number;
   final String name;
@@ -66,8 +65,9 @@ class Native {
   static const _ch = MethodChannel('nexlia/phone');
   static const _ev = EventChannel('nexlia/phone/events');
 
-  static final Stream<Map<dynamic, dynamic>> events =
-      _ev.receiveBroadcastStream().map((e) => Map<dynamic, dynamic>.from(e as Map));
+  static final Stream<Map<dynamic, dynamic>> events = _ev.receiveBroadcastStream().map(
+    (e) => Map<dynamic, dynamic>.from(e as Map),
+  );
 
   static Future<bool> _bool(String m, [Map<String, dynamic>? a]) async {
     try {
@@ -80,12 +80,15 @@ class Native {
   static Future<bool> isDefaultDialer() => _bool('isDefaultDialer');
   static Future<bool> requestDefaultDialer() => _bool('requestDefaultDialer');
   static Future<bool> requestPermissions() => _bool('requestPermissions');
+
   /// Inicia la llamada. Con [account] se fuerza esa SIM (EXTRA_PHONE_ACCOUNT_HANDLE);
   /// sin ella se llama exactamente como antes. Devuelve 'ok', 'sim_unavailable' o 'error'.
   static Future<String> placeCall(String number, {String account = ''}) async {
     try {
-      final ok = await _ch.invokeMethod<bool>(
-          'placeCall', {'number': number, if (account.isNotEmpty) 'account': account});
+      final ok = await _ch.invokeMethod<bool>('placeCall', {
+        'number': number,
+        if (account.isNotEmpty) 'account': account,
+      });
       return ok == true ? 'ok' : 'error';
     } on PlatformException catch (e) {
       return e.code == 'sim_unavailable' ? 'sim_unavailable' : 'error';
@@ -93,12 +96,11 @@ class Native {
       return 'error';
     }
   }
+
   static Future<bool> deleteCallLog(int id) => _bool('deleteCallLog', {'id': id});
-  static Future<bool> addContact(String name, String number) =>
-      _bool('addContact', {'name': name, 'number': number});
+  static Future<bool> addContact(String name, String number) => _bool('addContact', {'name': name, 'number': number});
   static Future<bool> deleteContact(String id) => _bool('deleteContact', {'id': id});
-  static Future<bool> setStarred(String id, bool starred) =>
-      _bool('setStarred', {'id': id, 'starred': starred});
+  static Future<bool> setStarred(String id, bool starred) => _bool('setStarred', {'id': id, 'starred': starred});
 
   static final Map<String, Future<Uint8List?>> _photos = {};
 
@@ -121,8 +123,7 @@ class Native {
   static Future<bool> rejectWithMessage(String text) => _bool('rejectWithMessage', {'text': text});
   static Future<bool> sendSms(String number) => _bool('sendSms', {'number': number});
   static Future<bool> openWhatsApp(String number) => _bool('openWhatsApp', {'number': number});
-  static Future<bool> selectPhoneAccount(String key) =>
-      _bool('selectPhoneAccount', {'key': key});
+  static Future<bool> selectPhoneAccount(String key) => _bool('selectPhoneAccount', {'key': key});
 
   static Future<List<SimInfo>> getSimAccounts() async {
     try {
@@ -164,7 +165,9 @@ class Native {
         final id = m['id'] as String;
         final number = (m['number'] as String).trim();
         final c = byId.putIfAbsent(
-            id, () => Contact(id, m['name'] as String, [], m['starred'] == true, m['photo'] == true));
+          id,
+          () => Contact(id, m['name'] as String, [], m['starred'] == true, m['photo'] == true),
+        );
         if (number.isNotEmpty && !c.numbers.any((n) => sameNumber(n, number))) {
           c.numbers.add(number);
         }
@@ -181,15 +184,17 @@ class Native {
       final rows = await _ch.invokeMethod<List<dynamic>>('getCallLog') ?? [];
       for (final r in rows) {
         final m = r as Map;
-        out.add(CallEntry(
-          (m['id'] as num).toInt(),
-          m['number'] as String,
-          m['name'] as String,
-          (m['callType'] as num).toInt(),
-          DateTime.fromMillisecondsSinceEpoch((m['date'] as num).toInt()),
-          (m['duration'] as num).toInt(),
-          account: (m['account'] ?? '').toString(),
-        ));
+        out.add(
+          CallEntry(
+            (m['id'] as num).toInt(),
+            m['number'] as String,
+            m['name'] as String,
+            (m['callType'] as num).toInt(),
+            DateTime.fromMillisecondsSinceEpoch((m['date'] as num).toInt()),
+            (m['duration'] as num).toInt(),
+            account: (m['account'] ?? '').toString(),
+          ),
+        );
       }
     } catch (_) {}
     return out;
@@ -203,8 +208,7 @@ class Native {
     }
   }
 
-  static Future<bool> setPref(String key, String value) =>
-      _bool('setPref', {'key': key, 'value': value});
+  static Future<bool> setPref(String key, String value) => _bool('setPref', {'key': key, 'value': value});
   static Future<bool> callVoicemail() => _bool('callVoicemail');
   static Future<bool> openSettings(String which) => _bool('openSettings', {'which': which});
 
@@ -266,10 +270,7 @@ class Native {
       (await _smsList('getSmsThreads')).whereType<Map>().map(SmsThread.fromMap).toList();
 
   static Future<List<SmsMessage>> getSmsMessages(String threadId) async =>
-      (await _smsList('getSmsMessages', {'threadId': threadId}))
-          .whereType<Map>()
-          .map(SmsMessage.fromMap)
-          .toList();
+      (await _smsList('getSmsMessages', {'threadId': threadId})).whereType<Map>().map(SmsMessage.fromMap).toList();
 
   /// SIM para etiquetar SMS. Si falla, se devuelve "sin información" (nunca bloquea los SMS).
   static Future<SmsSimInfo> getSimSubscriptions() async {
@@ -291,10 +292,8 @@ class Native {
     }
   }
 
-  static Future<bool> setSpamSettings(Map<String, dynamic> s) =>
-      _bool('setSpamSettings', {'json': jsonEncode(s)});
-  static Future<bool> setBlocked(List<String> list) =>
-      _bool('setBlocked', {'json': jsonEncode(list)});
+  static Future<bool> setSpamSettings(Map<String, dynamic> s) => _bool('setSpamSettings', {'json': jsonEncode(s)});
+  static Future<bool> setBlocked(List<String> list) => _bool('setBlocked', {'json': jsonEncode(list)});
   static Future<bool> clearSpamLog() => _bool('clearSpamLog');
   static Future<bool> reportSpam(String number, String label) =>
       _bool('reportSpam', {'number': number, 'label': label});

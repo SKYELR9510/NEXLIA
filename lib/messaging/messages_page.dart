@@ -27,11 +27,7 @@ class MessagesPage extends StatefulWidget {
   State<MessagesPage> createState() => _MessagesPageState();
 }
 
-const _filterNames = {
-  InboxFilter.all: 'Todos',
-  InboxFilter.chat: 'NEXLIA Chat',
-  InboxFilter.sms: 'SMS',
-};
+const _filterNames = {InboxFilter.all: 'Todos', InboxFilter.chat: 'NEXLIA Chat', InboxFilter.sms: 'SMS'};
 
 class _MessagesPageState extends State<MessagesPage> {
   InboxFilter filter = InboxFilter.all;
@@ -54,19 +50,23 @@ class _MessagesPageState extends State<MessagesPage> {
     final ok = await widget.sms.requestAccess();
     if (mounted) setState(() => asking = false);
     if (!ok && mounted && widget.sms.permission == SmsPermission.denied) {
-      final open = await confirm(context,
-          'Sin permiso no se muestran tus SMS. Puedes activarlo en Ajustes > Permisos > SMS.',
-          'Abrir ajustes');
+      final open = await confirm(
+        context,
+        'Sin permiso no se muestran tus SMS. Puedes activarlo en Ajustes > Permisos > SMS.',
+        'Abrir ajustes',
+      );
       if (open) await Native.openSettings('app');
     }
   }
 
   void _open(InboxItem i) {
-    Navigator.of(context, rootNavigator: true).push(CupertinoPageRoute<void>(
-      builder: (_) => i.channel == MessageChannel.chat
-          ? ChatConversationPage(chat: widget.chat, conversationId: i.id)
-          : SmsThreadPage(sms: widget.sms, threadId: i.id, title: i.title, address: i.address),
-    ));
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => i.channel == MessageChannel.chat
+            ? ChatConversationPage(chat: widget.chat, conversationId: i.id)
+            : SmsThreadPage(sms: widget.sms, threadId: i.id, title: i.title, address: i.address),
+      ),
+    );
   }
 
   @override
@@ -93,8 +93,10 @@ class _MessagesPageState extends State<MessagesPage> {
           InfoBlock(
             header: true,
             label: unread > 0 ? 'Mensajes, $unread sin leer' : 'Mensajes',
-            child: ScreenTitle('Mensajes',
-                trailing: unread > 0 ? _CountBadge(unread, color: chatSolid(context)) : null),
+            child: ScreenTitle(
+              'Mensajes',
+              trailing: unread > 0 ? _CountBadge(unread, color: chatSolid(context)) : null,
+            ),
           ),
           _SearchField(onChanged: (v) => setState(() => query = v)),
           SingleChildScrollView(
@@ -105,7 +107,9 @@ class _MessagesPageState extends State<MessagesPage> {
                 for (final f in InboxFilter.values)
                   Tappable(
                     label: 'Filtro ${_filterNames[f]}',
-                    hint: filter == f ? null : 'Mostrar solo ${f == InboxFilter.all ? 'todos los canales' : _filterNames[f]}',
+                    hint: filter == f
+                        ? null
+                        : 'Mostrar solo ${f == InboxFilter.all ? 'todos los canales' : _filterNames[f]}',
                     selected: filter == f,
                     inGroup: true,
                     radius: 24,
@@ -117,8 +121,7 @@ class _MessagesPageState extends State<MessagesPage> {
           ),
           if (showChat && widget.chat.loaded && widget.chat.connection != ChatConnection.online)
             _ChatStatusBanner(connection: widget.chat.connection, hasDemo: widget.chat.hasDemo),
-          if (showSms && sms.loaded && sms.canRead && sms.error != null)
-            _SmsErrorBanner(onRetry: sms.load),
+          if (showSms && sms.loaded && sms.canRead && sms.error != null) _SmsErrorBanner(onRetry: sms.load),
           if (showSms && smsBlocked)
             _SmsPermissionCard(
               unavailable: sms.permission == SmsPermission.unavailable,
@@ -188,9 +191,10 @@ class _FilterChip extends StatelessWidget {
         color: selected ? null : fillColor(context),
         borderRadius: BorderRadius.circular(22),
       ),
-      child: Text(text,
-          style: TextStyle(
-              fontSize: 14, fontWeight: FontWeight.w600, color: selected ? onSolid : labelColor(context))),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? onSolid : labelColor(context)),
+      ),
     );
   }
 }
@@ -206,9 +210,11 @@ class _CountBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 22),
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
-      child: Text(count > 99 ? '99+' : '$count',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: onSolid, fontSize: 12, fontWeight: FontWeight.w700)),
+      child: Text(
+        count > 99 ? '99+' : '$count',
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: onSolid, fontSize: 12, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -231,7 +237,10 @@ class ChannelTag extends StatelessWidget {
         children: [
           Icon(chat ? CupertinoIcons.cloud_fill : CupertinoIcons.antenna_radiowaves_left_right, size: 11, color: ink),
           const SizedBox(width: 3),
-          Text(chat ? 'Chat' : 'SMS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink)),
+          Text(
+            chat ? 'Chat' : 'SMS',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink),
+          ),
         ],
       ),
     );
@@ -247,8 +256,10 @@ class DemoTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: demoTint.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(6)),
-      child: Text('PRUEBA',
-          style: TextStyle(fontSize: 10, letterSpacing: 0.4, fontWeight: FontWeight.w800, color: demoInk(context))),
+      child: Text(
+        'PRUEBA',
+        style: TextStyle(fontSize: 10, letterSpacing: 0.4, fontWeight: FontWeight.w800, color: demoInk(context)),
+      ),
     );
   }
 }
@@ -261,16 +272,16 @@ String _when(DateTime t) {
 
 /// Texto que lee el lector de pantalla para una fila de la bandeja.
 String inboxRowLabel(InboxItem i) => [
-      i.title,
-      i.channel == MessageChannel.chat ? 'NEXLIA Chat' : 'SMS',
-      if (i.isDemo) 'conversación de prueba',
-      if (i.simLabel.isNotEmpty) i.simLabel,
-      if (i.unread > 0) '${i.unread} sin leer',
-      if (i.pending > 0) '${i.pending} pendiente${i.pending == 1 ? '' : 's'} de envío',
-      if (i.failed) 'hay mensajes no enviados',
-      _when(i.time),
-      i.preview,
-    ].where((p) => p.isNotEmpty).join(', ');
+  i.title,
+  i.channel == MessageChannel.chat ? 'NEXLIA Chat' : 'SMS',
+  if (i.isDemo) 'conversación de prueba',
+  if (i.simLabel.isNotEmpty) i.simLabel,
+  if (i.unread > 0) '${i.unread} sin leer',
+  if (i.pending > 0) '${i.pending} pendiente${i.pending == 1 ? '' : 's'} de envío',
+  if (i.failed) 'hay mensajes no enviados',
+  _when(i.time),
+  i.preview,
+].where((p) => p.isNotEmpty).join(', ');
 
 class _InboxRow extends StatelessWidget {
   const _InboxRow({required this.item, required this.onTap});
@@ -306,9 +317,10 @@ class _InboxRow extends StatelessWidget {
                       border: Border.all(color: bgColor(context), width: 2),
                     ),
                     child: Icon(
-                        i.channel == MessageChannel.chat ? CupertinoIcons.cloud_fill : CupertinoIcons.chat_bubble_fill,
-                        size: 10,
-                        color: onSolid),
+                      i.channel == MessageChannel.chat ? CupertinoIcons.cloud_fill : CupertinoIcons.chat_bubble_fill,
+                      size: 10,
+                      color: onSolid,
+                    ),
                   ),
                 ),
               ],
@@ -322,23 +334,29 @@ class _InboxRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Text(i.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
-                                color: labelColor(context))),
+                        child: Text(
+                          i.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+                            color: labelColor(context),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Flexible(
-                        child: Text(_when(i.time),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
-                              color: bold ? chatInk(context) : secondaryColor(context))),
+                        child: Text(
+                          _when(i.time),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+                            color: bold ? chatInk(context) : secondaryColor(context),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -354,18 +372,18 @@ class _InboxRow extends StatelessWidget {
                         const SizedBox(width: 4),
                       ],
                       Expanded(
-                        child: Text(i.preview.isEmpty ? 'Sin mensajes' : i.preview,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 15,
-                                height: 1.25,
-                                color: bold ? labelColor(context) : secondaryColor(context))),
+                        child: Text(
+                          i.preview.isEmpty ? 'Sin mensajes' : i.preview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.25,
+                            color: bold ? labelColor(context) : secondaryColor(context),
+                          ),
+                        ),
                       ),
-                      if (i.unread > 0) ...[
-                        const SizedBox(width: 8),
-                        _CountBadge(i.unread, color: chatSolid(context)),
-                      ],
+                      if (i.unread > 0) ...[const SizedBox(width: 8), _CountBadge(i.unread, color: chatSolid(context))],
                     ],
                   ),
                   const SizedBox(height: 5),
@@ -378,11 +396,11 @@ class _InboxRow extends StatelessWidget {
                       if (i.simLabel.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration:
-                              BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(6)),
-                          child: Text(i.simLabel,
-                              style: TextStyle(
-                                  fontSize: 11, fontWeight: FontWeight.w600, color: secondaryColor(context))),
+                          decoration: BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(6)),
+                          child: Text(
+                            i.simLabel,
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: secondaryColor(context)),
+                          ),
                         ),
                     ],
                   ),
@@ -399,8 +417,14 @@ class _InboxRow extends StatelessWidget {
 /// Aviso con un bloque informativo y, aparte, su acción: el lector de pantalla
 /// lee el texto como texto y el botón como botón (nodos separados).
 class _Banner extends StatelessWidget {
-  const _Banner(
-      {required this.icon, required this.tint, required this.ink, required this.title, required this.text, this.action});
+  const _Banner({
+    required this.icon,
+    required this.tint,
+    required this.ink,
+    required this.title,
+    required this.text,
+    this.action,
+  });
   final IconData icon;
   final Color tint;
 
@@ -431,8 +455,10 @@ class _Banner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: labelColor(context))),
+                      Text(
+                        title,
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: labelColor(context)),
+                      ),
                       const SizedBox(height: 3),
                       Text(text, style: TextStyle(fontSize: 13.5, height: 1.3, color: secondaryColor(context))),
                     ],
@@ -441,11 +467,7 @@ class _Banner extends StatelessWidget {
               ],
             ),
           ),
-          if (action != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 34, top: 8),
-              child: action!,
-            ),
+          if (action != null) Padding(padding: const EdgeInsets.only(left: 34, top: 8), child: action!),
         ],
       ),
     );
@@ -540,7 +562,8 @@ class _SmsPermissionCard extends StatelessWidget {
       tint: smsSolid,
       ink: smsInk(context),
       title: 'Ver tus SMS en NEXLIA',
-      text: '$lead Solo se leen para mostrarlos aquí: no se copian a ningún servidor, '
+      text:
+          '$lead Solo se leen para mostrarlos aquí: no se copian a ningún servidor, '
           'no se analizan y NEXLIA no envía SMS por su cuenta.',
       action: ActionButton(
         text: alreadyGranted ? 'Mostrar mis SMS aquí' : 'Permitir lectura de SMS',
@@ -592,13 +615,17 @@ class _EmptyState extends StatelessWidget {
               child: Icon(icon, size: 36, color: chatInk(context)),
             ),
             const SizedBox(height: 18),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: labelColor(context))),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: labelColor(context)),
+            ),
             const SizedBox(height: 6),
-            Text(text,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, height: 1.3, color: secondaryColor(context))),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, height: 1.3, color: secondaryColor(context)),
+            ),
           ],
         ),
       ),

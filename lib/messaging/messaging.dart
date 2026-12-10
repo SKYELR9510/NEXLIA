@@ -6,7 +6,6 @@ import 'sms_repository.dart';
 class Messaging {
   Messaging._();
 
-  static final ChatRepository chat =
-      ChatRepository(store: const NativePrefsStore(), api: ChatConfig.api());
+  static final ChatRepository chat = ChatRepository(store: const NativePrefsStore(), api: ChatConfig.api());
   static final SmsRepository sms = SmsRepository(const NativeSmsSource(), store: const NativePrefsStore());
 }

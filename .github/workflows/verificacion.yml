@@ -40,8 +40,8 @@ jobs:
       - name: Dependencias (exactamente las de pubspec.lock)
         run: flutter pub get --enforce-lockfile
 
-      - name: Formato (informativo)
-        run: dart format --output=none --set-exit-if-changed lib test || echo "::warning::Hay archivos sin formato estándar"
+      - name: Formato
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Análisis estático
         run: flutter analyze --no-fatal-infos --no-fatal-warnings

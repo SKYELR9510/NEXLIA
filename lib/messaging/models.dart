@@ -27,8 +27,7 @@ class ChatUser {
   final String displayName;
 
   Map<String, Object?> toJson() => {'id': id, 'displayName': displayName};
-  static ChatUser fromJson(Map m) =>
-      ChatUser((m['id'] ?? '').toString(), (m['displayName'] ?? '').toString());
+  static ChatUser fromJson(Map m) => ChatUser((m['id'] ?? '').toString(), (m['displayName'] ?? '').toString());
 }
 
 class ChatConversation {
@@ -49,20 +48,20 @@ class ChatConversation {
   final bool isDemo;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'peer': peer.toJson(),
-        'updatedAt': updatedAt.toUtc().toIso8601String(),
-        'unreadCount': unreadCount,
-        'isDemo': isDemo,
-      };
+    'id': id,
+    'peer': peer.toJson(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'unreadCount': unreadCount,
+    'isDemo': isDemo,
+  };
 
   static ChatConversation fromJson(Map m) => ChatConversation(
-        id: (m['id'] ?? '').toString(),
-        peer: ChatUser.fromJson((m['peer'] as Map?) ?? const {}),
-        updatedAt: _date(m['updatedAt']),
-        unreadCount: (m['unreadCount'] as num?)?.toInt() ?? 0,
-        isDemo: m['isDemo'] == true,
-      );
+    id: (m['id'] ?? '').toString(),
+    peer: ChatUser.fromJson((m['peer'] as Map?) ?? const {}),
+    updatedAt: _date(m['updatedAt']),
+    unreadCount: (m['unreadCount'] as num?)?.toInt() ?? 0,
+    isDemo: m['isDemo'] == true,
+  );
 }
 
 class ChatMessage {
@@ -92,31 +91,30 @@ class ChatMessage {
   final bool isDemo;
 
   Map<String, Object?> toJson() => {
-        'clientId': clientId,
-        'serverId': serverId,
-        'conversationId': conversationId,
-        'fromMe': fromMe,
-        'text': text,
-        'createdAt': createdAt.toUtc().toIso8601String(),
-        'status': status.name,
-        'attempts': attempts,
-        'lastError': lastError,
-        'isDemo': isDemo,
-      };
+    'clientId': clientId,
+    'serverId': serverId,
+    'conversationId': conversationId,
+    'fromMe': fromMe,
+    'text': text,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'status': status.name,
+    'attempts': attempts,
+    'lastError': lastError,
+    'isDemo': isDemo,
+  };
 
   static ChatMessage fromJson(Map m) => ChatMessage(
-        clientId: (m['clientId'] ?? '').toString(),
-        serverId: m['serverId']?.toString(),
-        conversationId: (m['conversationId'] ?? '').toString(),
-        fromMe: m['fromMe'] == true,
-        text: (m['text'] ?? '').toString(),
-        createdAt: _date(m['createdAt']),
-        status: ChatMessageStatus.values.firstWhere((s) => s.name == m['status'],
-            orElse: () => ChatMessageStatus.pending),
-        attempts: (m['attempts'] as num?)?.toInt() ?? 0,
-        lastError: m['lastError']?.toString(),
-        isDemo: m['isDemo'] == true,
-      );
+    clientId: (m['clientId'] ?? '').toString(),
+    serverId: m['serverId']?.toString(),
+    conversationId: (m['conversationId'] ?? '').toString(),
+    fromMe: m['fromMe'] == true,
+    text: (m['text'] ?? '').toString(),
+    createdAt: _date(m['createdAt']),
+    status: ChatMessageStatus.values.firstWhere((s) => s.name == m['status'], orElse: () => ChatMessageStatus.pending),
+    attempts: (m['attempts'] as num?)?.toInt() ?? 0,
+    lastError: m['lastError']?.toString(),
+    isDemo: m['isDemo'] == true,
+  );
 }
 
 /// Permiso de lectura de SMS. `unavailable`: el dispositivo no tiene mensajería
@@ -184,13 +182,13 @@ class SmsThread {
   final int subId;
 
   static SmsThread fromMap(Map m) => SmsThread(
-        threadId: (m['threadId'] ?? '').toString(),
-        address: (m['address'] ?? '').toString(),
-        snippet: (m['snippet'] ?? '').toString(),
-        date: DateTime.fromMillisecondsSinceEpoch((m['date'] as num?)?.toInt() ?? 0),
-        unreadCount: (m['unreadCount'] as num?)?.toInt() ?? 0,
-        subId: (m['subId'] as num?)?.toInt() ?? -1,
-      );
+    threadId: (m['threadId'] ?? '').toString(),
+    address: (m['address'] ?? '').toString(),
+    snippet: (m['snippet'] ?? '').toString(),
+    date: DateTime.fromMillisecondsSinceEpoch((m['date'] as num?)?.toInt() ?? 0),
+    unreadCount: (m['unreadCount'] as num?)?.toInt() ?? 0,
+    subId: (m['subId'] as num?)?.toInt() ?? -1,
+  );
 }
 
 class SmsMessage {
@@ -221,15 +219,15 @@ class SmsMessage {
   bool get incoming => box == SmsBox.inbox;
 
   static SmsMessage fromMap(Map m) => SmsMessage(
-        id: (m['id'] ?? '').toString(),
-        threadId: (m['threadId'] ?? '').toString(),
-        address: (m['address'] ?? '').toString(),
-        body: (m['body'] ?? '').toString(),
-        date: DateTime.fromMillisecondsSinceEpoch((m['date'] as num?)?.toInt() ?? 0),
-        box: smsBoxFromType((m['type'] as num?)?.toInt() ?? 0),
-        read: m['read'] != false,
-        subId: (m['subId'] as num?)?.toInt() ?? -1,
-      );
+    id: (m['id'] ?? '').toString(),
+    threadId: (m['threadId'] ?? '').toString(),
+    address: (m['address'] ?? '').toString(),
+    body: (m['body'] ?? '').toString(),
+    date: DateTime.fromMillisecondsSinceEpoch((m['date'] as num?)?.toInt() ?? 0),
+    box: smsBoxFromType((m['type'] as num?)?.toInt() ?? 0),
+    read: m['read'] != false,
+    subId: (m['subId'] as num?)?.toInt() ?? -1,
+  );
 }
 
 /// Suscripción (SIM) tal como la usa el proveedor de SMS (sub_id).
@@ -240,10 +238,10 @@ class SimSubscription {
   final int slot;
 
   static SimSubscription fromMap(Map m) => SimSubscription(
-        (m['subId'] as num?)?.toInt() ?? -1,
-        (m['label'] ?? '').toString(),
-        (m['slot'] as num?)?.toInt() ?? 0,
-      );
+    (m['subId'] as num?)?.toInt() ?? -1,
+    (m['label'] ?? '').toString(),
+    (m['slot'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Lo que Android informa de las SIM para etiquetar SMS.

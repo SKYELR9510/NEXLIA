@@ -30,8 +30,11 @@ class MessagingSettingsPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               _section(context, 'NEXLIA CHAT', [
-                _info(context, 'Servidor',
-                    ChatConfig.serverUrl.isEmpty ? 'No configurado' : Uri.parse(ChatConfig.serverUrl).host),
+                _info(
+                  context,
+                  'Servidor',
+                  ChatConfig.serverUrl.isEmpty ? 'No configurado' : Uri.parse(ChatConfig.serverUrl).host,
+                ),
                 _info(context, 'Estado', switch (chat.connection) {
                   ChatConnection.notConfigured => 'Sin servidor',
                   ChatConnection.offline => 'Sin conexión',
@@ -39,11 +42,17 @@ class MessagingSettingsPage extends StatelessWidget {
                 }),
                 _info(context, 'Cifrado de extremo a extremo', 'No disponible todavía'),
               ]),
-              _footer(context,
-                  'NEXLIA Chat todavía no tiene servidor ni cuentas de usuario. No se envía nada por Internet hasta que existan.'),
+              _footer(
+                context,
+                'NEXLIA Chat todavía no tiene servidor ni cuentas de usuario. No se envía nada por Internet hasta que existan.',
+              ),
               _section(context, 'SMS', [
-                _toggle(context, 'Mostrar mis SMS en NEXLIA', sms.consent,
-                    (on) => on ? sms.requestAccess() : sms.revoke()),
+                _toggle(
+                  context,
+                  'Mostrar mis SMS en NEXLIA',
+                  sms.consent,
+                  (on) => on ? sms.requestAccess() : sms.revoke(),
+                ),
                 _info(context, 'Permiso de Android', switch (sms.permission) {
                   SmsPermission.granted => 'Concedido',
                   SmsPermission.denied => 'Sin permiso',
@@ -52,14 +61,18 @@ class MessagingSettingsPage extends StatelessWidget {
                 _info(context, 'SIM', _simText(sms.sims, sms.canRead)),
                 _info(context, 'Enviar SMS', 'Desde la app de SMS del teléfono'),
               ]),
-              _footer(context,
-                  'NEXLIA solo muestra tus SMS si lo activas; no los copia a ningún servidor, no los analiza y no envía SMS por su cuenta. '
-                  'Al desactivarlo deja de leerlos; el permiso de Android se quita en Ajustes > Apps > NEXLIA > Permisos.'),
+              _footer(
+                context,
+                'NEXLIA solo muestra tus SMS si lo activas; no los copia a ningún servidor, no los analiza y no envía SMS por su cuenta. '
+                'Al desactivarlo deja de leerlos; el permiso de Android se quita en Ajustes > Apps > NEXLIA > Permisos.',
+              ),
               _section(context, 'PRUEBAS', [
                 _toggle(context, 'Conversaciones de prueba', chat.hasDemo, (on) => chat.setDemo(on)),
               ]),
-              _footer(context,
-                  'Muestra conversaciones de Chat inventadas, marcadas PRUEBA, para ver cómo se verá la bandeja. No se envían a nadie.'),
+              _footer(
+                context,
+                'Muestra conversaciones de Chat inventadas, marcadas PRUEBA, para ver cómo se verá la bandeja. No se envían a nadie.',
+              ),
             ],
           ),
         ),
@@ -73,17 +86,22 @@ class MessagingSettingsPage extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-          child: Text(title,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: secondaryColor(context))),
+          child: Text(
+            title,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: secondaryColor(context)),
+          ),
         ),
         Container(
           decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(16)),
-          child: Column(children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) Container(height: 0.6, margin: const EdgeInsets.only(left: 16), color: separatorColor(context)),
-              rows[i],
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0)
+                  Container(height: 0.6, margin: const EdgeInsets.only(left: 16), color: separatorColor(context)),
+                rows[i],
+              ],
             ],
-          ]),
+          ),
         ),
       ],
     );
@@ -107,7 +125,9 @@ class MessagingSettingsPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
             children: [
-              Expanded(child: Text(label, style: TextStyle(fontSize: 16, color: labelColor(context)))),
+              Expanded(
+                child: Text(label, style: TextStyle(fontSize: 16, color: labelColor(context))),
+              ),
               CupertinoSwitch(value: value, onChanged: onChanged),
             ],
           ),
@@ -117,24 +137,30 @@ class MessagingSettingsPage extends StatelessWidget {
   }
 
   Widget _info(BuildContext context, String label, String value) {
-    return MergeSemantics(child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: TextStyle(fontSize: 16, color: labelColor(context)))),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(value,
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(label, style: TextStyle(fontSize: 16, color: labelColor(context))),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                value,
                 textAlign: TextAlign.right,
-                style: TextStyle(fontSize: 15, color: secondaryColor(context))),
-          ),
-        ],
+                style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+              ),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 
   Widget _footer(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-        child: Text(text, style: TextStyle(fontSize: 13, height: 1.3, color: secondaryColor(context))),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+    child: Text(text, style: TextStyle(fontSize: 13, height: 1.3, color: secondaryColor(context))),
+  );
 }

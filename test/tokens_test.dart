@@ -7,9 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 List<MapEntry<String, Color>> brandColors() {
   final src = File('lib/core/design/tokens.dart').readAsStringSync();
   final re = RegExp(r'static const Color (\w+) = Color\(0x([0-9A-Fa-f]{8})\)');
-  return [
-    for (final m in re.allMatches(src)) MapEntry(m.group(1)!, Color(int.parse(m.group(2)!, radix: 16))),
-  ];
+  return [for (final m in re.allMatches(src)) MapEntry(m.group(1)!, Color(int.parse(m.group(2)!, radix: 16)))];
 }
 
 void main() {

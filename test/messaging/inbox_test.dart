@@ -11,15 +11,22 @@ import 'fakes.dart';
 void main() {
   final t0 = DateTime(2026, 5, 1, 12);
   InboxItem chat(String id, int min, {int unread = 0}) => InboxItem(
-      channel: MessageChannel.chat, id: id, title: 'Chat $id', preview: 'hola chat', time: t0.add(Duration(minutes: min)), unread: unread);
+    channel: MessageChannel.chat,
+    id: id,
+    title: 'Chat $id',
+    preview: 'hola chat',
+    time: t0.add(Duration(minutes: min)),
+    unread: unread,
+  );
   InboxItem sms(String id, int min, {int unread = 0}) => InboxItem(
-      channel: MessageChannel.sms,
-      id: id,
-      title: 'SMS $id',
-      preview: 'código 1234',
-      time: t0.add(Duration(minutes: min)),
-      unread: unread,
-      address: '+51900000$id');
+    channel: MessageChannel.sms,
+    id: id,
+    title: 'SMS $id',
+    preview: 'código 1234',
+    time: t0.add(Duration(minutes: min)),
+    unread: unread,
+    address: '+51900000$id',
+  );
 
   final items = [chat('a', 1, unread: 2), sms('1', 3, unread: 1), chat('b', 5), sms('2', 0)];
 

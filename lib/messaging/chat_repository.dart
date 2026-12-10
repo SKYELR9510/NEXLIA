@@ -16,15 +16,11 @@ String _randomId() {
 
 /// Conversaciones y mensajes de NEXLIA Chat: local primero, con cola de pendientes.
 class ChatRepository extends ChangeNotifier {
-  ChatRepository({
-    required this.store,
-    required ChatApi api,
-    DateTime Function()? now,
-    String Function()? newId,
-  })  : _api = api,
-        _now = now ?? (() => DateTime.now().toUtc()),
-        _newId = newId ?? _randomId,
-        connection = api.isConfigured ? ChatConnection.offline : ChatConnection.notConfigured;
+  ChatRepository({required this.store, required ChatApi api, DateTime Function()? now, String Function()? newId})
+    : _api = api,
+      _now = now ?? (() => DateTime.now().toUtc()),
+      _newId = newId ?? _randomId,
+      connection = api.isConfigured ? ChatConnection.offline : ChatConnection.notConfigured;
 
   static const storeKey = 'chat.store.v1';
 
@@ -60,18 +56,16 @@ class ChatRepository extends ChangeNotifier {
   }
 
   List<ChatMessage> messagesOf(String conversationId) =>
-      List.of(_messages[conversationId] ?? const <ChatMessage>[])
-        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      List.of(_messages[conversationId] ?? const <ChatMessage>[])..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
   ChatMessage? lastMessage(String conversationId) {
     final list = messagesOf(conversationId);
     return list.isEmpty ? null : list.last;
   }
 
-  int pendingCount(String conversationId) =>
-      (_messages[conversationId] ?? const <ChatMessage>[])
-          .where((m) => m.fromMe && m.status == ChatMessageStatus.pending)
-          .length;
+  int pendingCount(String conversationId) => (_messages[conversationId] ?? const <ChatMessage>[])
+      .where((m) => m.fromMe && m.status == ChatMessageStatus.pending)
+      .length;
 
   /// Lee una instantánea completa antes de sustituir el estado en memoria.
   /// Un fallo de lectura o JSON inválido no destruye los mensajes ya cargados.
@@ -103,8 +97,7 @@ class ChatRepository extends ChangeNotifier {
         });
         final msgs = (data['messages'] as Map?) ?? const {};
         msgs.forEach((k, v) {
-          nextMessages[k.toString()] =
-              (v as List? ?? const []).whereType<Map>().map(ChatMessage.fromJson).toList();
+          nextMessages[k.toString()] = (v as List? ?? const []).whereType<Map>().map(ChatMessage.fromJson).toList();
         });
       } catch (_) {
         // Mantener la instantánea anterior; no reemplazarla por datos parciales.
@@ -175,11 +168,12 @@ class ChatRepository extends ChangeNotifier {
     }
     _flushing = true;
     try {
-      final pending = _messages.values
-          .expand((l) => l)
-          .where((m) => m.fromMe && !m.isDemo && m.status == ChatMessageStatus.pending)
-          .toList()
-        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      final pending =
+          _messages.values
+              .expand((l) => l)
+              .where((m) => m.fromMe && !m.isDemo && m.status == ChatMessageStatus.pending)
+              .toList()
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       for (final m in pending) {
         try {
           final sent = await _api.sendMessage(m.conversationId, m.clientId, m.text);
@@ -273,7 +267,10 @@ class ChatRepository extends ChangeNotifier {
 
   /// Datos de prueba, claramente marcados. Nunca se envían al servidor.
   Future<void> setDemo(bool on) async {
-    final demoIds = {for (final c in _conversations) if (c.isDemo) c.id};
+    final demoIds = {
+      for (final c in _conversations)
+        if (c.isDemo) c.id,
+    };
     _conversations.removeWhere((c) => c.isDemo);
     _messages.removeWhere((k, _) => demoIds.contains(k));
     if (on) {
@@ -290,46 +287,84 @@ class ChatRepository extends ChangeNotifier {
 
 /// Conversaciones de demostración. Todo va marcado con isDemo = true.
 List<(ChatConversation, List<ChatMessage>)> demoConversations(DateTime now) {
-  ChatMessage msg(String conv, int i, bool me, String text, Duration ago, ChatMessageStatus s) =>
-      ChatMessage(
-        clientId: 'demo-$conv-$i',
-        conversationId: conv,
-        fromMe: me,
-        text: text,
-        createdAt: now.subtract(ago),
-        status: me ? s : ChatMessageStatus.read,
-        isDemo: true,
-      );
+  ChatMessage msg(String conv, int i, bool me, String text, Duration ago, ChatMessageStatus s) => ChatMessage(
+    clientId: 'demo-$conv-$i',
+    conversationId: conv,
+    fromMe: me,
+    text: text,
+    createdAt: now.subtract(ago),
+    status: me ? s : ChatMessageStatus.read,
+    isDemo: true,
+  );
   return [
     (
       ChatConversation(
-          id: 'demo-ana',
-          peer: const ChatUser('demo-u1', 'Ana (prueba)'),
-          updatedAt: now.subtract(const Duration(minutes: 4)),
-          unreadCount: 2,
-          isDemo: true),
+        id: 'demo-ana',
+        peer: const ChatUser('demo-u1', 'Ana (prueba)'),
+        updatedAt: now.subtract(const Duration(minutes: 4)),
+        unreadCount: 2,
+        isDemo: true,
+      ),
       [
-        msg('demo-ana', 1, true, 'Hola Ana, ¿confirmamos el pedido de mañana?',
-            const Duration(minutes: 40), ChatMessageStatus.read),
-        msg('demo-ana', 2, false, 'Sí, 20 cajas de mandarina.', const Duration(minutes: 9),
-            ChatMessageStatus.read),
-        msg('demo-ana', 3, false, '¿Me envías la guía cuando salga?', const Duration(minutes: 4),
-            ChatMessageStatus.read),
+        msg(
+          'demo-ana',
+          1,
+          true,
+          'Hola Ana, ¿confirmamos el pedido de mañana?',
+          const Duration(minutes: 40),
+          ChatMessageStatus.read,
+        ),
+        msg('demo-ana', 2, false, 'Sí, 20 cajas de mandarina.', const Duration(minutes: 9), ChatMessageStatus.read),
+        msg(
+          'demo-ana',
+          3,
+          false,
+          '¿Me envías la guía cuando salga?',
+          const Duration(minutes: 4),
+          ChatMessageStatus.read,
+        ),
       ],
     ),
     (
       ChatConversation(
-          id: 'demo-equipo',
-          peer: const ChatUser('demo-u2', 'Equipo NEXLIA (prueba)'),
-          updatedAt: now.subtract(const Duration(hours: 3)),
-          isDemo: true),
+        id: 'demo-equipo',
+        peer: const ChatUser('demo-u2', 'Equipo NEXLIA (prueba)'),
+        updatedAt: now.subtract(const Duration(hours: 3)),
+        isDemo: true,
+      ),
       [
-        msg('demo-equipo', 1, false, 'Esta es una conversación de prueba de NEXLIA Chat.',
-            const Duration(hours: 5), ChatMessageStatus.read),
-        msg('demo-equipo', 2, true, 'Te paso el resumen de la reunión.', const Duration(hours: 4), ChatMessageStatus.delivered),
-        msg('demo-equipo', 3, true, '¿Revisaste la propuesta?', const Duration(hours: 3, minutes: 30), ChatMessageStatus.sent),
-        msg('demo-equipo', 4, true, 'Este mensaje de prueba muestra un fallo.', const Duration(hours: 3, minutes: 10),
-            ChatMessageStatus.failed),
+        msg(
+          'demo-equipo',
+          1,
+          false,
+          'Esta es una conversación de prueba de NEXLIA Chat.',
+          const Duration(hours: 5),
+          ChatMessageStatus.read,
+        ),
+        msg(
+          'demo-equipo',
+          2,
+          true,
+          'Te paso el resumen de la reunión.',
+          const Duration(hours: 4),
+          ChatMessageStatus.delivered,
+        ),
+        msg(
+          'demo-equipo',
+          3,
+          true,
+          '¿Revisaste la propuesta?',
+          const Duration(hours: 3, minutes: 30),
+          ChatMessageStatus.sent,
+        ),
+        msg(
+          'demo-equipo',
+          4,
+          true,
+          'Este mensaje de prueba muestra un fallo.',
+          const Duration(hours: 3, minutes: 10),
+          ChatMessageStatus.failed,
+        ),
         msg('demo-equipo', 5, true, 'Y este, uno pendiente.', const Duration(hours: 3), ChatMessageStatus.pending),
       ],
     ),

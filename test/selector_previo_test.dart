@@ -56,16 +56,17 @@ void main() {
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(CupertinoApp(
-      home: CupertinoPageScaffold(
-        child: Builder(
-          builder: (ctx) => Center(
-            child: CupertinoButton(
-                onPressed: () => callNumber(ctx, number), child: const Text('Llamar')),
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: Builder(
+            builder: (ctx) => Center(
+              child: CupertinoButton(onPressed: () => callNumber(ctx, number), child: const Text('Llamar')),
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   Future<void> tapCall(WidgetTester tester) async {
@@ -75,19 +76,17 @@ void main() {
 
   final picker = find.text('¿Con qué SIM llamas?');
 
-  testWidgets('una SIM: llama directo, sin selector y sin cuenta (igual que antes)',
-      (tester) async {
+  testWidgets('una SIM: llama directo, sin selector y sin cuenta (igual que antes)', (tester) async {
     sims = [claro];
     await pumpApp(tester);
     await tapCall(tester);
     expect(picker, findsNothing);
     expect(placed, [
-      {'number': number}
+      {'number': number},
     ]);
   });
 
-  testWidgets('dos SIM: el selector aparece ANTES de llamar y se usa la SIM elegida',
-      (tester) async {
+  testWidgets('dos SIM: el selector aparece ANTES de llamar y se usa la SIM elegida', (tester) async {
     await pumpApp(tester);
     await tapCall(tester);
     expect(picker, findsOneWidget);
@@ -98,7 +97,7 @@ void main() {
     await tester.tap(find.text('Movistar'));
     await tester.pumpAndSettle();
     expect(placed, [
-      {'number': number, 'account': 'tel|2'}
+      {'number': number, 'account': 'tel|2'},
     ]);
     expect(prefs[simPrefKey], isNull, reason: 'sin "usar siempre" no se guarda');
   });
@@ -111,8 +110,7 @@ void main() {
     expect(placed, isEmpty);
   });
 
-  testWidgets('"Usar siempre esta SIM" se guarda y la siguiente llamada no pregunta',
-      (tester) async {
+  testWidgets('"Usar siempre esta SIM" se guarda y la siguiente llamada no pregunta', (tester) async {
     await pumpApp(tester);
     await tapCall(tester);
     await tester.tap(find.byType(CupertinoSwitch));
@@ -129,8 +127,7 @@ void main() {
     ]);
   });
 
-  testWidgets('SIM guardada desactivada: no se usa, se olvida y se vuelve a preguntar',
-      (tester) async {
+  testWidgets('SIM guardada desactivada: no se usa, se olvida y se vuelve a preguntar', (tester) async {
     prefs[simPrefKey] = 'tel|3';
     await pumpApp(tester);
     await tapCall(tester);
@@ -141,18 +138,17 @@ void main() {
     await tester.tap(find.text('Claro'));
     await tester.pumpAndSettle();
     expect(placed, [
-      {'number': number, 'account': 'tel|1'}
+      {'number': number, 'account': 'tel|1'},
     ]);
   });
 
-  testWidgets('la SIM desaparece justo al llamar: se pregunta otra vez una sola vez',
-      (tester) async {
+  testWidgets('la SIM desaparece justo al llamar: se pregunta otra vez una sola vez', (tester) async {
     prefs[simPrefKey] = 'tel|2';
     unavailableOnce = 'tel|2';
     await pumpApp(tester);
     await tapCall(tester);
     expect(placed, [
-      {'number': number, 'account': 'tel|2'}
+      {'number': number, 'account': 'tel|2'},
     ]);
     expect(picker, findsOneWidget);
     expect(prefs[simPrefKey], simAsk);

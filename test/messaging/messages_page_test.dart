@@ -13,25 +13,42 @@ import 'package:phone/more_page.dart';
 import 'fakes.dart';
 
 Widget app(Widget home, {Brightness brightness = Brightness.light}) => CupertinoApp(
-      theme: CupertinoThemeData(brightness: brightness, primaryColor: AppTheme.accents[0]),
-      home: CupertinoPageScaffold(child: home),
-    );
+  theme: CupertinoThemeData(brightness: brightness, primaryColor: AppTheme.accents[0]),
+  home: CupertinoPageScaffold(child: home),
+);
 
 void main() {
   final now = DateTime.now();
 
-  Future<(ChatRepository, SmsRepository, FakeSmsSource)> repos(
-      {bool demo = false, SmsPermission perm = SmsPermission.denied, bool smsData = false, bool? consent}) async {
+  Future<(ChatRepository, SmsRepository, FakeSmsSource)> repos({
+    bool demo = false,
+    SmsPermission perm = SmsPermission.denied,
+    bool smsData = false,
+    bool? consent,
+  }) async {
     final chat = ChatRepository(store: MemoryStore(), api: const UnconfiguredChatApi());
     await chat.load();
     if (demo) await chat.setDemo(true);
     final src = FakeSmsSource(perm: perm);
     if (smsData) {
       src.data = [
-        SmsThread(threadId: '1', address: '+51900000001', snippet: 'Tu código de prueba es 0000', date: now, unreadCount: 1),
+        SmsThread(
+          threadId: '1',
+          address: '+51900000001',
+          snippet: 'Tu código de prueba es 0000',
+          date: now,
+          unreadCount: 1,
+        ),
       ];
       src.msgs['1'] = [
-        SmsMessage(id: '1', threadId: '1', address: '+51900000001', body: 'Tu código de prueba es 0000', date: now, box: SmsBox.inbox),
+        SmsMessage(
+          id: '1',
+          threadId: '1',
+          address: '+51900000001',
+          body: 'Tu código de prueba es 0000',
+          date: now,
+          box: SmsBox.inbox,
+        ),
         SmsMessage(id: '2', threadId: '1', address: '+51900000001', body: 'Gracias', date: now, box: SmsBox.sent),
       ];
     }
@@ -170,7 +187,12 @@ void main() {
 
   testWidgets('tema oscuro: fondo oscuro y texto claro', (t) async {
     final (chat, sms, _) = await repos(demo: true);
-    await t.pumpWidget(app(MessagesPage(chat: chat, sms: sms), brightness: Brightness.dark));
+    await t.pumpWidget(
+      app(
+        MessagesPage(chat: chat, sms: sms),
+        brightness: Brightness.dark,
+      ),
+    );
     await t.pumpAndSettle();
     final title = t.widget<Text>(find.text('Ana (prueba)'));
     expect(title.style!.color, const Color(0xFFFFFFFF));

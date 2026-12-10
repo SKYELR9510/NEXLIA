@@ -43,16 +43,13 @@ void main() {
     expect(await Future.wait([a, b]), [true, true]);
   });
 
-  test('pantalla cerrada antes de responder ("cancelled"): devuelve false, no se queda esperando',
-      () async {
-    messenger.setMockMethodCallHandler(
-        channel, (call) async => throw PlatformException(code: 'cancelled'));
+  test('pantalla cerrada antes de responder ("cancelled"): devuelve false, no se queda esperando', () async {
+    messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'cancelled'));
     expect(await Native.requestDefaultDialer().timeout(const Duration(seconds: 1)), isFalse);
   });
 
   test('selector ya abierto ("busy"): pickMedia devuelve null', () async {
-    messenger.setMockMethodCallHandler(
-        channel, (call) async => throw PlatformException(code: 'busy'));
+    messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'busy'));
     expect(await Native.pickMedia('image').timeout(const Duration(seconds: 1)), isNull);
   });
 }
