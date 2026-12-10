@@ -1,0 +1,7 @@
+# Todas las rutas van a index.php; se conserva la cabecera Authorization (Apache la quita en algunos hostings).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>

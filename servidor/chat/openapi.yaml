@@ -54,6 +54,7 @@ paths:
                   retryAfter: { type: integer, description: Segundos hasta poder pedir otro }
         '400': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
+        '503': { description: El servidor no tiene proveedor de SMS configurado }
 
   /v1/auth/otp/verify:
     post:

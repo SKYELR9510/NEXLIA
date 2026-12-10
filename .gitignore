@@ -49,3 +49,4 @@ app.*.map.json
 
 # Servidor de spam: la configuracion real lleva secretos
 servidor/config.php
+servidor/chat/config.php
