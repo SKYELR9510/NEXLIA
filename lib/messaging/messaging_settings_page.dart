@@ -4,19 +4,25 @@ import '../common.dart';
 import 'a11y.dart';
 import 'chat_api.dart';
 import 'chat_repository.dart';
+import 'chat_session.dart';
 import 'models.dart';
+import 'palette.dart';
+import 'sign_in_page.dart';
 import 'sms_repository.dart';
 
 /// Más > Mensajes: estado real de cada canal y conversaciones de prueba.
 class MessagingSettingsPage extends StatelessWidget {
-  const MessagingSettingsPage({super.key, required this.chat, required this.sms});
+  const MessagingSettingsPage({super.key, required this.chat, required this.sms, this.session});
   final ChatRepository chat;
+
+  /// Sin sesión o sin servidor configurado no se ofrece iniciar sesión.
+  final ChatSession? session;
   final SmsRepository sms;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([chat, sms]),
+      animation: Listenable.merge([chat, sms, ?session]),
       builder: (context, _) => CupertinoPageScaffold(
         backgroundColor: groupedBg(context),
         navigationBar: CupertinoNavigationBar(
@@ -41,10 +47,13 @@ class MessagingSettingsPage extends StatelessWidget {
                   ChatConnection.online => 'Conectado',
                 }),
                 _info(context, 'Cifrado de extremo a extremo', 'No disponible todavía'),
+                if (session case final s? when s.isAvailable) ..._account(context, s),
               ]),
               _footer(
                 context,
-                'NEXLIA Chat todavía no tiene servidor ni cuentas de usuario. No se envía nada por Internet hasta que existan.',
+                session?.isAvailable ?? false
+                    ? 'Los mensajes viajan cifrados hasta el servidor, pero todavía no de extremo a extremo.'
+                    : 'NEXLIA Chat todavía no tiene servidor ni cuentas de usuario. No se envía nada por Internet hasta que existan.',
               ),
               _section(context, 'SMS', [
                 _toggle(
@@ -78,6 +87,47 @@ class MessagingSettingsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  List<Widget> _account(BuildContext context, ChatSession s) => [
+    if (s.isSignedIn) _info(context, 'Cuenta', s.phone),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: s.isSignedIn
+            ? ActionButton(
+                text: 'Cerrar sesión',
+                color: failedInk(context),
+                filled: false,
+                onPressed: () => _confirmSignOut(context, s),
+              )
+            : ActionButton(
+                text: 'Iniciar sesión',
+                color: chatSolid(context),
+                onPressed: () => pushPage(context, SignInPage(session: s)),
+              ),
+      ),
+    ),
+  ];
+
+  Future<void> _confirmSignOut(BuildContext context, ChatSession s) async {
+    final yes = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: const Text('¿Cerrar sesión?'),
+        content: const Text('Se borrarán de este teléfono los chats de tu cuenta.'),
+        actions: [
+          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await s.signOut();
   }
 
   Widget _section(BuildContext context, String title, List<Widget> rows) {

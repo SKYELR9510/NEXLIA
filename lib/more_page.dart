@@ -67,7 +67,10 @@ class MorePage extends StatelessWidget {
           Brand.teal,
           'Mensajes',
           'NEXLIA Chat, SMS y conversaciones de prueba',
-          () => pushPage(context, MessagingSettingsPage(chat: Messaging.chat, sms: Messaging.sms)),
+          () => pushPage(
+            context,
+            MessagingSettingsPage(chat: Messaging.chat, sms: Messaging.sms, session: Messaging.session),
+          ),
         ),
         _row(
           context,
