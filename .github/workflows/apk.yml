@@ -43,6 +43,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           flutter build apk --release \
+            --dart-define=NEXLIA_CHAT_URL="${{ vars.NEXLIA_CHAT_URL }}" \
             --build-name=1.0.${{ github.run_number }} \
             --build-number=${{ github.run_number }}
           cp build/app/outputs/flutter-apk/app-release.apk NEXLIA.apk
