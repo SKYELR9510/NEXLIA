@@ -1,6 +1,6 @@
 # NEXLIA Chat: arquitectura del backend
 
-**Estado:** diseño. **No hay servidor desplegado ni endpoints PHP de Chat implementados.**
+**Estado:** base del API implementada en `servidor/chat/` (inicio de sesión, sesiones, perfil y dispositivos). **No hay servidor desplegado**, falta el proveedor de SMS y la mensajería (§11).
 
 Este documento define qué hay que construir para que NEXLIA Chat funcione de verdad, y con qué reglas. Las piezas que ya existen y están probadas:
 
@@ -161,7 +161,7 @@ Es una fase propia. Hasta entonces, la app muestra "No disponible todavía".
 ## 11. Plan de implementación (Fase 2 propuesta)
 
 1. **Requisitos externos.** Decidir el proveedor de OTP (costo por SMS en Perú) y el dominio con TLS.
-2. **API base:** enrutador, configuración por entorno, migraciones 001 y 002, `/v1/auth/*` y `/v1/me`. Pruebas de integración en CI contra MySQL, con el proveedor de OTP simulado **solo en pruebas**.
+2. ✅ **API base (hecha):** enrutador, configuración por entorno, migraciones 001 y 002, `/v1/auth/*` y `/v1/me`. Pruebas de integración en CI contra MySQL, con el proveedor de OTP simulado **solo en pruebas**.
 3. **Mensajería:** conversaciones, mensajes, recibos y `/v1/sync`. Pruebas de autorización (no miembro, bloqueado) e idempotencia.
 4. **App:**
    - pantalla de inicio de sesión con OTP;
@@ -171,3 +171,16 @@ Es una fase propia. Hasta entonces, la app muestra "No disponible todavía".
    - sincronización.
 5. **Push** (FCM), cuando se decida la dependencia.
 6. **Antiabuso:** límites, bloqueo y reporte en la interfaz, y tarea de revisión.
+
+## 12. Instalar la API base
+
+Requisitos: PHP 8.0 o superior con `pdo_mysql` y `mbstring`, MySQL 5.7+ o MariaDB 10.4+, y HTTPS.
+
+1. Subir `servidor/chat/` al hosting. **La carpeta pública del dominio debe ser solo `servidor/chat/api/`.**
+2. Copiar `config.example.php` como `config.php`, fuera de `api/`, y completar la base de datos y los dos secretos.
+3. Ejecutar `php migrar.php` (aplica las migraciones 001 a 003).
+4. Programar `php limpiar.php` una vez al día.
+
+Sin proveedor de SMS (`'sms' => 'ninguno'`), pedir un código responde `503 sms_unavailable`: nadie puede iniciar sesión todavía. El modo `archivo` solo funciona en las pruebas automáticas.
+
+Pruebas: `php servidor/chat/tests/api_test.php` (borra y crea la base `nexlia_chat_test`).
