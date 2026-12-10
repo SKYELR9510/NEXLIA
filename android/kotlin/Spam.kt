@@ -161,8 +161,21 @@ object SpamEngine {
 
     private fun enc(v: String) = URLEncoder.encode(v, "UTF-8")
 
-    /** La clave viaja en la cabecera, no en la URL, para que no quede en los registros del servidor. */
-    private fun http(url: String, key: String, post: String?, timeout: Int): String {
+    private class Rejected : Exception("clave incorrecta")
+
+    /**
+     * La clave viaja en la cabecera, no en la URL, para que no quede en los registros del servidor.
+     * Un servidor anterior no lee la cabecera y responde 403: solo entonces se envía como antes.
+     */
+    private fun http(url: String, key: String, post: String?, timeout: Int): String = try {
+        request(url, key, post, timeout)
+    } catch (e: Rejected) {
+        val legacy = "clave=${enc(key)}"
+        if (post != null) request(url, key, "$post&$legacy", timeout)
+        else request(url + (if (url.contains("?")) "&" else "?") + legacy, key, null, timeout)
+    }
+
+    private fun request(url: String, key: String, post: String?, timeout: Int): String {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.instanceFollowRedirects = false // una redirección reenviaría la clave a otra dirección
@@ -175,6 +188,7 @@ object SpamEngine {
                 c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
                 c.outputStream.use { it.write(post.toByteArray()) }
             }
+            if (c.responseCode == 403) throw Rejected()
             return c.inputStream.bufferedReader().use { it.readText() }
         } finally {
             c.disconnect()
