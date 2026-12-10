@@ -6,6 +6,7 @@ require dirname(__DIR__) . '/src/base.php';
 require dirname(__DIR__) . '/src/sms.php';
 require dirname(__DIR__) . '/src/auth.php';
 require dirname(__DIR__) . '/src/cuenta.php';
+require dirname(__DIR__) . '/src/mensajeria.php';
 
 ini_set('display_errors', '0');
 
@@ -29,8 +30,15 @@ try {
     $metodo = (string)($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
     $pdo = conectar($cfg);
-    if (preg_match('#^/v1/devices/([0-9A-HJKMNP-TV-Z]{26})$#D', $ruta, $m) && $metodo === 'DELETE') {
+    $id = '([0-9A-HJKMNP-TV-Z]{26})';
+    if ($metodo === 'DELETE' && preg_match("#^/v1/devices/$id$#D", $ruta, $m)) {
         cerrar_dispositivo($pdo, $cfg, $m[1]);
+    } elseif (($metodo === 'GET' || $metodo === 'POST') && preg_match("#^/v1/conversations/$id/messages$#D", $ruta, $m)) {
+        $metodo === 'GET' ? listar_mensajes($pdo, $m[1]) : enviar_mensaje($pdo, $m[1]);
+    } elseif ($metodo === 'POST' && preg_match("#^/v1/conversations/$id/receipts$#D", $ruta, $m)) {
+        marcar_recibo($pdo, $m[1]);
+    } elseif (($metodo === 'PUT' || $metodo === 'DELETE') && preg_match("#^/v1/blocks/$id$#D", $ruta, $m)) {
+        cambiar_bloqueo($pdo, $m[1], $metodo === 'PUT');
     } else {
         match ("$metodo $ruta") {
             'POST /v1/auth/otp/request' => pedir_codigo($pdo, $cfg),
@@ -42,6 +50,9 @@ try {
             'DELETE /v1/me' => borrar_cuenta($pdo, $cfg),
             'POST /v1/me/phone' => cambiar_telefono($pdo, $cfg),
             'GET /v1/devices' => listar_dispositivos($pdo),
+            'GET /v1/conversations' => listar_conversaciones($pdo),
+            'POST /v1/conversations' => abrir_conversacion($pdo),
+            'GET /v1/sync' => sincronizar($pdo),
             default => throw new ErrorApi(404, 'not_found'),
         };
     }

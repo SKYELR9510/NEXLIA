@@ -51,7 +51,7 @@ putenv('NEXLIA_CHAT_PRUEBAS=1');
 // --- migraciones ---
 $migrar = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("$raiz/migrar.php") . ' 2>&1';
 $m1 = (string)shell_exec($migrar);
-ok(str_contains($m1, '001_chat_base') && str_contains($m1, '003_sesiones') && str_contains($m1, 'Listo.'), 'migrar.php aplica 001 a 003', $m1);
+ok(str_contains($m1, '001_chat_base') && str_contains($m1, '004_eventos') && str_contains($m1, 'Listo.'), 'migrar.php aplica 001 a 004', $m1);
 ok(str_contains((string)shell_exec($migrar), 'Nada que aplicar'), 'migrar.php es idempotente');
 $pdo->exec((string)preg_replace('/^\s*--.*$/m', '', 'DROP TABLE chat_refresh_used'));
 $pdo->exec('ALTER TABLE chat_devices DROP KEY uq_chat_devices_public, DROP COLUMN public_id');
@@ -71,10 +71,11 @@ for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $puerto); $i++) {
 }
 
 /** @return array{0:int,1:array,2:string} estado, cuerpo y cabeceras */
-function api(string $metodo, string $ruta, ?array $cuerpo = null, ?string $token = null): array
+function api(string $metodo, string $ruta, ?array $cuerpo = null, ?string $token = null, string $extra = ''): array
 {
     global $puerto;
     $cab = "Content-Type: application/json\r\n" . ($token ? "Authorization: Bearer $token\r\n" : '');
+    $cab .= $extra !== '' ? "$extra\r\n" : '';
     $ctx = stream_context_create(['http' => [
         'method' => $metodo, 'header' => $cab, 'ignore_errors' => true, 'timeout' => 10,
         'content' => $cuerpo === null ? '' : json_encode($cuerpo),
@@ -263,6 +264,8 @@ ok($s === 204 && $s2 === 401 && $u['phone_e164'] === null && $u['display_name'] 
     && $u['deleted_at'] !== null, 'borrar la cuenta libera el número, anonimiza y cierra sesiones', [$s, $s2, $u]);
 [, $nueva] = entrar('+51944444444');
 ok(($nueva['user']['isNew'] ?? false) === true && $nueva['user']['id'] !== $sa['user']['id'], 'el número liberado crea una cuenta nueva');
+
+require __DIR__ . '/mensajeria_casos.php';
 
 // --- rutas, limpieza y configuración ---
 [$s1] = api('GET', '/v1/no-existe');
