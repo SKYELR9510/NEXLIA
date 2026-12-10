@@ -265,6 +265,20 @@ class ChatRepository extends ChangeNotifier {
     await flushReceipts();
   }
 
+  /// Borra los chats de la cuenta en este teléfono (las conversaciones de prueba se quedan).
+  Future<void> forgetAccount() async {
+    await load();
+    final real = {
+      for (final c in _conversations)
+        if (!c.isDemo) c.id,
+    };
+    _conversations.removeWhere((c) => real.contains(c.id));
+    _messages.removeWhere((k, _) => real.contains(k));
+    _pendingReceipts.clear();
+    await _save();
+    notifyListeners();
+  }
+
   /// Datos de prueba, claramente marcados. Nunca se envían al servidor.
   Future<void> setDemo(bool on) async {
     final demoIds = {

@@ -24,6 +24,9 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.concurrent.Executors
 
+// Preferencias que se guardan cifradas con el Android Keystore.
+private val SECURE_KEYS = setOf("chat.store.v1", "chat.session.v1")
+
 class MainActivity : FlutterActivity() {
     private var sink: EventChannel.EventSink? = null
     /** Respuestas que esperan un diálogo del sistema, una lista por código de solicitud. */
@@ -240,7 +243,7 @@ class MainActivity : FlutterActivity() {
             "takeDialNumber" -> { result.success(dialNumber); dialNumber = null }
             "getPref" -> {
                 val key = call.argument<String>("key") ?: ""
-                if (key == "chat.store.v1") {
+                if (key in SECURE_KEYS) {
                     io.execute {
                         try {
                             val value = ChatSecurePrefs(applicationContext).read(key)
@@ -258,7 +261,7 @@ class MainActivity : FlutterActivity() {
                 val value = call.argument<String>("value")
                 io.execute {
                     try {
-                        val saved = if (key == "chat.store.v1") {
+                        val saved = if (key in SECURE_KEYS) {
                             ChatSecurePrefs(applicationContext).write(key, value ?: "")
                         } else {
                             getSharedPreferences("ui", MODE_PRIVATE).edit()

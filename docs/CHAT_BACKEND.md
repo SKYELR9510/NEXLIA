@@ -1,6 +1,6 @@
 # NEXLIA Chat: arquitectura del backend
 
-**Estado:** API implementada en `servidor/chat/` (inicio de sesión, sesiones, perfil, dispositivos, mensajería, sincronización y bloqueos). **No hay servidor desplegado**, faltan el proveedor de SMS, la pantalla de inicio de sesión en la app, las notificaciones push y los reportes (§11).
+**Estado:** API implementada en `servidor/chat/` (inicio de sesión, sesiones, perfil, dispositivos, mensajería, sincronización y bloqueos). **No hay servidor desplegado**, la app ya tiene inicio de sesión. Faltan el proveedor de SMS, abrir conversaciones y sincronizar desde la app, las notificaciones push y los reportes (§11).
 
 Este documento define qué hay que construir para que NEXLIA Chat funcione de verdad, y con qué reglas. Las piezas que ya existen y están probadas:
 

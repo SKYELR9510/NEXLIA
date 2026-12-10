@@ -66,7 +66,7 @@ class UnconfiguredChatApi implements ChatApi {
       throw const ChatNotConfiguredError();
 }
 
-/// Token de sesión. En la Fase 1 no hay autenticación: devuelve null.
+/// Token de acceso de la sesión abierta, o null si no hay sesión.
 typedef TokenProvider = Future<String?> Function();
 
 /// Cliente HTTP del contrato v1 con `dart:io` (sin dependencias nuevas).
@@ -74,7 +74,8 @@ class HttpChatApi implements ChatApi {
   HttpChatApi({
     required this.baseUrl,
     required this.token,
-    required this.myUserId,
+    this.myUserId = '',
+    this.currentUserId,
     this.timeout = const Duration(seconds: 10),
     bool allowInsecureHttp = false,
     HttpClient? client,
@@ -88,6 +89,9 @@ class HttpChatApi implements ChatApi {
   final Uri baseUrl;
   final TokenProvider token;
   final String myUserId;
+
+  /// Id de la sesión abierta; si se indica, sustituye a [myUserId].
+  final String Function()? currentUserId;
   final Duration timeout;
   final HttpClient _client;
   static const int maxResponseBytes = 1024 * 1024;
@@ -172,7 +176,7 @@ class HttpChatApi implements ChatApi {
       clientId: (m['clientId'] ?? m['id'] ?? '').toString(),
       serverId: m['id']?.toString(),
       conversationId: conversationId,
-      fromMe: m['senderId']?.toString() == myUserId,
+      fromMe: m['senderId']?.toString() == (currentUserId?.call() ?? myUserId),
       text: (m['text'] ?? '').toString(),
       createdAt: DateTime.tryParse((m['createdAt'] ?? '').toString())?.toUtc() ?? DateTime.now().toUtc(),
       status: status == ChatMessageStatus.pending ? ChatMessageStatus.sent : status,
@@ -228,14 +232,12 @@ class HttpChatApi implements ChatApi {
 }
 
 /// Configuración de NEXLIA Chat. La URL se fija al compilar
-/// (`--dart-define=NEXLIA_CHAT_URL=https://...`); hoy no existe servidor.
+/// (`--dart-define=NEXLIA_CHAT_URL=https://...`); las versiones publicadas no la llevan.
 class ChatConfig {
   static const serverUrl = String.fromEnvironment('NEXLIA_CHAT_URL');
 
-  static ChatApi api() {
+  static ChatApi api({TokenProvider? token, String Function()? userId}) {
     if (serverUrl.isEmpty) return const UnconfiguredChatApi();
-    // Sin autenticación implementada todavía: el token es nulo y cada
-    // petición responde ChatAuthError sin salir a la red.
-    return HttpChatApi(baseUrl: Uri.parse(serverUrl), token: () async => null, myUserId: '');
+    return HttpChatApi(baseUrl: Uri.parse(serverUrl), token: token ?? () async => null, currentUserId: userId);
   }
 }
