@@ -76,8 +76,7 @@ class _RecentsPageState extends State<RecentsPage> {
             child: const Text('Eliminar del registro'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
       ),
     );
   }
@@ -141,9 +140,7 @@ class _RecentsPageState extends State<RecentsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const ScreenTitle('Recientes'),
-                SearchPill(
-                    placeholder: 'Buscar en historial…',
-                    onChanged: (v) => setState(() => query = v.trim())),
+                SearchPill(placeholder: 'Buscar en historial…', onChanged: (v) => setState(() => query = v.trim())),
                 SizedBox(
                   height: 40,
                   child: ListView.separated(
@@ -152,8 +149,7 @@ class _RecentsPageState extends State<RecentsPage> {
                     itemCount: labels.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, i) => Center(
-                      child: Pill(labels[i],
-                          selected: filter == i, onTap: () => setState(() => filter = i)),
+                      child: Pill(labels[i], selected: filter == i, onTap: () => setState(() => filter = i)),
                     ),
                   ),
                 ),
@@ -161,8 +157,8 @@ class _RecentsPageState extends State<RecentsPage> {
                 Expanded(
                   child: items.isEmpty
                       ? Center(
-                          child: Text('Sin llamadas',
-                              style: TextStyle(color: secondaryColor(context), fontSize: 17)))
+                          child: Text('Sin llamadas', style: TextStyle(color: secondaryColor(context), fontSize: 17)),
+                        )
                       : ListView.builder(
                           padding: EdgeInsets.only(bottom: barSpace(context) + 76),
                           itemCount: items.length,
@@ -171,21 +167,22 @@ class _RecentsPageState extends State<RecentsPage> {
                             if (item is String) {
                               return Padding(
                                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-                                child: Text(item,
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: secondaryColor(context))),
+                                child: Text(
+                                  item,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: secondaryColor(context),
+                                  ),
+                                ),
                               );
                             }
                             final g = item as _Group;
                             final e = g.first;
-                            final contact =
-                                e.number.isEmpty ? null : AppData.i.contactFor(e.number);
-                            final name = contact?.name ??
-                                (e.name.isNotEmpty
-                                    ? e.name
-                                    : (e.number.isEmpty ? 'Número oculto' : e.number));
+                            final contact = e.number.isEmpty ? null : AppData.i.contactFor(e.number);
+                            final name =
+                                contact?.name ??
+                                (e.name.isNotEmpty ? e.name : (e.number.isEmpty ? 'Número oculto' : e.number));
                             final extra = e.duration > 0 ? ' · ${formatDuration(e.duration)}' : '';
                             final sim = AppData.i.simLabel(e.account);
                             final simPrefix = sim.isEmpty ? '' : '$sim · ';
@@ -197,9 +194,10 @@ class _RecentsPageState extends State<RecentsPage> {
                                 margin: const EdgeInsets.fromLTRB(14, 3, 14, 3),
                                 padding: const EdgeInsets.fromLTRB(12, 9, 2, 9),
                                 decoration: BoxDecoration(
-                                    color: cardColor(context),
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(color: separatorColor(context), width: 0.6)),
+                                  color: cardColor(context),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: separatorColor(context), width: 0.6),
+                                ),
                                 child: Row(
                                   children: [
                                     Avatar(contact?.name ?? e.name, size: 44, contact: contact),
@@ -211,21 +209,22 @@ class _RecentsPageState extends State<RecentsPage> {
                                           Row(
                                             children: [
                                               Flexible(
-                                                child: Text(name,
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                        fontSize: 17,
-                                                        fontWeight: FontWeight.w600,
-                                                        color: e.missed
-                                                            ? Brand.danger
-                                                            : labelColor(context))),
+                                                child: Text(
+                                                  name,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 17,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: e.missed ? Brand.danger : labelColor(context),
+                                                  ),
+                                                ),
                                               ),
                                               if (g.count > 1)
-                                                Text('  (${g.count})',
-                                                    style: TextStyle(
-                                                        fontSize: 15,
-                                                        color: secondaryColor(context))),
+                                                Text(
+                                                  '  (${g.count})',
+                                                  style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+                                                ),
                                             ],
                                           ),
                                           const SizedBox(height: 3),
@@ -235,12 +234,11 @@ class _RecentsPageState extends State<RecentsPage> {
                                               const SizedBox(width: 6),
                                               Flexible(
                                                 child: Text(
-                                                    '$simPrefix${callKind(e)} · ${formatTime(e.date)}$extra',
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                        fontSize: 13,
-                                                        color: secondaryColor(context))),
+                                                  '$simPrefix${callKind(e)} · ${formatTime(e.date)}$extra',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(fontSize: 13, color: secondaryColor(context)),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -250,7 +248,8 @@ class _RecentsPageState extends State<RecentsPage> {
                                     if (e.number.isNotEmpty)
                                       CupertinoButton(
                                         padding: const EdgeInsets.symmetric(horizontal: 14),
-                                        onPressed: () => callNumber(context, e.number), minimumSize: Size(40, 40),
+                                        onPressed: () => callNumber(context, e.number),
+                                        minimumSize: Size(40, 40),
                                         child: const Icon(CupertinoIcons.phone_fill, size: 23),
                                       ),
                                   ],
@@ -275,13 +274,13 @@ class _RecentsPageState extends State<RecentsPage> {
                     gradient: brandGradient(context),
                     boxShadow: [
                       BoxShadow(
-                          color: accentColor(context).withValues(alpha: 0.4),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6)),
+                        color: accentColor(context).withValues(alpha: 0.4),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
                     ],
                   ),
-                  child: const Icon(CupertinoIcons.circle_grid_3x3_fill,
-                      color: Brand.white, size: 24),
+                  child: const Icon(CupertinoIcons.circle_grid_3x3_fill, color: Brand.white, size: 24),
                 ),
               ),
             ),

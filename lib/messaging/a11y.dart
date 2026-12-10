@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../core/design/tokens.dart';
+
 import 'package:flutter/services.dart';
 
 import '../common.dart';
@@ -61,10 +62,12 @@ class _TappableState extends State<Tappable> {
       mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
       onShowFocusHighlight: (v) => setState(() => focused = v),
       actions: {
-        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-          _activate();
-          return null;
-        }),
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            _activate();
+            return null;
+          },
+        ),
       },
       child: Semantics(
         container: true,
@@ -143,10 +146,11 @@ class ActionButton extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(color: filled ? c : null, borderRadius: BorderRadius.circular(22)),
-          child: Text(text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: filled ? Brand.white : c, fontSize: 15, fontWeight: FontWeight.w700)),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: filled ? Brand.white : c, fontSize: 15, fontWeight: FontWeight.w700),
+          ),
         ),
       ),
     );

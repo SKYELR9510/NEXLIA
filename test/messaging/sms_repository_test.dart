@@ -136,11 +136,18 @@ void main() {
       expect(simLabelFor(s, 5), simUnknown);
     });
     test('formato nativo anterior (lista) y actual (mapa)', () {
-      expect(SmsSimInfo.fromNative([{'subId': 1, 'label': 'A', 'slot': 1}]).active.single.subId, 1);
+      expect(
+        SmsSimInfo.fromNative([
+          {'subId': 1, 'label': 'A', 'slot': 1},
+        ]).active.single.subId,
+        1,
+      );
       final m = SmsSimInfo.fromNative({
         'slots': 2,
         'readable': false,
-        'subs': [{'subId': 3, 'label': 'B', 'slot': 2}]
+        'subs': [
+          {'subId': 3, 'label': 'B', 'slot': 2},
+        ],
       });
       expect((m.slots, m.readable, m.active.single.slot), (2, false, 2));
       expect(SmsSimInfo.fromNative(null).multiSim, isFalse);
@@ -237,20 +244,36 @@ void main() {
           return 'granted';
         case 'getSmsThreads':
           return [
-            {'threadId': '5', 'address': '+51900000005', 'snippet': 'hola', 'date': 1700000000000, 'unreadCount': 2, 'subId': 3}
+            {
+              'threadId': '5',
+              'address': '+51900000005',
+              'snippet': 'hola',
+              'date': 1700000000000,
+              'unreadCount': 2,
+              'subId': 3,
+            },
           ];
         case 'getSmsMessages':
           expect(call.arguments, {'threadId': '5'});
           return [
-            {'id': '9', 'threadId': '5', 'address': '+51900000005', 'body': 'hola', 'date': 1700000000000, 'type': 2, 'read': true, 'subId': 3}
+            {
+              'id': '9',
+              'threadId': '5',
+              'address': '+51900000005',
+              'body': 'hola',
+              'date': 1700000000000,
+              'type': 2,
+              'read': true,
+              'subId': 3,
+            },
           ];
         case 'getSimSubscriptions':
           return {
             'slots': 2,
             'readable': true,
             'subs': [
-              {'subId': 3, 'label': 'Claro', 'slot': 2}
-            ]
+              {'subId': 3, 'label': 'Claro', 'slot': 2},
+            ],
           };
       }
       return null;
@@ -269,19 +292,25 @@ void main() {
   test('canal nativo con error: "no disponible" y la lectura informa el tipo de error', () async {
     messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'x'));
     expect(await Native.smsPermission(), SmsPermission.unavailable);
-    await expectLater(Native.getSmsThreads(),
-        throwsA(isA<SmsReadException>().having((e) => e.kind, 'kind', SmsReadErrorKind.provider)));
+    await expectLater(
+      Native.getSmsThreads(),
+      throwsA(isA<SmsReadException>().having((e) => e.kind, 'kind', SmsReadErrorKind.provider)),
+    );
     expect(await Native.requestSmsPermission(), isFalse);
     expect((await Native.getSimSubscriptions()).readable, isFalse, reason: 'las SIM fallan sin bloquear los SMS');
   });
 
   test('canal nativo: códigos "permission" y "unavailable"', () async {
     messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'permission'));
-    await expectLater(Native.getSmsMessages('1'),
-        throwsA(isA<SmsReadException>().having((e) => e.kind, 'kind', SmsReadErrorKind.permission)));
+    await expectLater(
+      Native.getSmsMessages('1'),
+      throwsA(isA<SmsReadException>().having((e) => e.kind, 'kind', SmsReadErrorKind.permission)),
+    );
     messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'unavailable'));
-    await expectLater(Native.getSmsThreads(),
-        throwsA(isA<SmsReadException>().having((e) => e.kind, 'kind', SmsReadErrorKind.unavailable)));
+    await expectLater(
+      Native.getSmsThreads(),
+      throwsA(isA<SmsReadException>().having((e) => e.kind, 'kind', SmsReadErrorKind.unavailable)),
+    );
   });
 
   test('canal nativo: "unavailable" en el permiso (dispositivo sin mensajería)', () async {

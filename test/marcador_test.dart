@@ -7,8 +7,7 @@ import 'package:phone/common.dart';
 import 'package:phone/keypad_page.dart';
 
 void main() {
-  testWidgets('las teclas escriben en el marcador y borrar quita el último dígito',
-      (tester) async {
+  testWidgets('las teclas escriben en el marcador y borrar quita el último dígito', (tester) async {
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);

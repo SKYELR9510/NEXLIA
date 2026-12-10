@@ -19,12 +19,7 @@ class AppTheme {
   /// 0 automático (sigue al teléfono), 1 claro, 2 oscuro.
   static final ValueNotifier<int> mode = ValueNotifier<int>(0);
   static final ValueNotifier<int> accent = ValueNotifier<int>(0);
-  static const List<Color> accents = [
-    Brand.electric,
-    Brand.blue700,
-    Brand.slate700,
-    Brand.slate400,
-  ];
+  static const List<Color> accents = [Brand.electric, Brand.blue700, Brand.slate700, Brand.slate400];
 
   static Future<void> load() async {
     mode.value = int.tryParse(await Native.getPref('theme_mode') ?? '') ?? 0;
@@ -115,18 +110,17 @@ String callKind(CallEntry e) {
   }
 }
 
-IconData callIcon(CallEntry e) => e.missed
-    ? CupertinoIcons.xmark
-    : (e.type == 2 ? CupertinoIcons.arrow_up_right : CupertinoIcons.arrow_down_left);
+IconData callIcon(CallEntry e) =>
+    e.missed ? CupertinoIcons.xmark : (e.type == 2 ? CupertinoIcons.arrow_up_right : CupertinoIcons.arrow_down_left);
 
-Color callColor(BuildContext c, CallEntry e) => e.missed
-    ? Brand.danger
-    : (e.type == 2 ? secondaryColor(c) : Brand.success);
+Color callColor(BuildContext c, CallEntry e) =>
+    e.missed ? Brand.danger : (e.type == 2 ? secondaryColor(c) : Brand.success);
 
 /// Encabezado y pie pequeños para las secciones agrupadas.
-Widget sectionLabel(BuildContext c, String text) => Text(text,
-    style: TextStyle(
-        fontSize: 13, fontWeight: FontWeight.w400, letterSpacing: 0, color: secondaryColor(c)));
+Widget sectionLabel(BuildContext c, String text) => Text(
+  text,
+  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, letterSpacing: 0, color: secondaryColor(c)),
+);
 
 bool isDark(BuildContext c) => CupertinoTheme.brightnessOf(c) == Brightness.dark;
 Color accentColor(BuildContext c) => CupertinoTheme.of(c).primaryColor;
@@ -157,11 +151,14 @@ class Pill extends StatelessWidget {
           color: selected ? null : fillColor(context),
           borderRadius: BorderRadius.circular(22),
         ),
-        child: Text(text,
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: selected ? Brand.white : labelColor(context))),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: selected ? Brand.white : labelColor(context),
+          ),
+        ),
       ),
     );
   }
@@ -180,9 +177,10 @@ class ScreenTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(text,
-                style: TextStyle(
-                    fontSize: 26, fontWeight: FontWeight.w700, color: labelColor(context))),
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: labelColor(context)),
+            ),
           ),
           if (trailing != null) trailing! else const SizedBox(height: 44),
         ],
@@ -211,8 +209,7 @@ class SearchPill extends StatelessWidget {
         ),
         placeholderStyle: TextStyle(color: secondaryColor(context), fontSize: 16),
         style: TextStyle(color: labelColor(context), fontSize: 16),
-        decoration:
-            BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(24)),
+        decoration: BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(24)),
       ),
     );
   }
@@ -264,9 +261,7 @@ String formatTime(DateTime d) {
 
 String formatDay(DateTime d) {
   final now = DateTime.now();
-  final diff = DateTime(now.year, now.month, now.day)
-      .difference(DateTime(d.year, d.month, d.day))
-      .inDays;
+  final diff = DateTime(now.year, now.month, now.day).difference(DateTime(d.year, d.month, d.day)).inDays;
   if (diff == 0) return 'Hoy';
   if (diff == 1) return 'Ayer';
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -298,12 +293,14 @@ class Avatar extends StatelessWidget {
         final bytes = snap.data;
         if (bytes == null || bytes.isEmpty) return _initials(context);
         return ClipOval(
-          child: Image.memory(bytes,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              errorBuilder: (context, _, _) => _initials(context)),
+          child: Image.memory(
+            bytes,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (context, _, _) => _initials(context),
+          ),
         );
       },
     );
@@ -324,11 +321,10 @@ class Avatar extends StatelessWidget {
         ),
       ),
       child: known
-          ? Text(initials(name),
-              style: TextStyle(
-                  color: CupertinoColors.white,
-                  fontSize: size * 0.4,
-                  fontWeight: FontWeight.w600))
+          ? Text(
+              initials(name),
+              style: TextStyle(color: CupertinoColors.white, fontSize: size * 0.4, fontWeight: FontWeight.w600),
+            )
           : Icon(CupertinoIcons.person_fill, color: CupertinoColors.white, size: size * 0.55),
     );
   }
@@ -341,8 +337,7 @@ Future<void> showMessage(BuildContext context, String title, [String? body]) {
       title: Text(title),
       content: body == null ? null : Text(body),
       actions: [
-        CupertinoDialogAction(
-            isDefaultAction: true, onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+        CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
       ],
     ),
   );
@@ -356,9 +351,10 @@ Future<bool> confirm(BuildContext context, String title, String action) async {
       actions: [
         CupertinoDialogAction(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
         CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(action)),
+          isDestructiveAction: true,
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(action),
+        ),
       ],
     ),
   );
@@ -366,11 +362,16 @@ Future<bool> confirm(BuildContext context, String title, String action) async {
 }
 
 /// Pide uno o dos textos. Devuelve null si se cancela.
-Future<List<String>?> askText(BuildContext context, String title,
-    {required List<String> hints, List<String>? initial, List<TextInputType>? types}) async {
+Future<List<String>?> askText(
+  BuildContext context,
+  String title, {
+  required List<String> hints,
+  List<String>? initial,
+  List<TextInputType>? types,
+}) async {
   final ctrls = [
     for (var i = 0; i < hints.length; i++)
-      TextEditingController(text: initial != null && i < initial.length ? initial[i] : '')
+      TextEditingController(text: initial != null && i < initial.length ? initial[i] : ''),
   ];
   final ok = await showCupertinoDialog<bool>(
     context: context,
@@ -394,9 +395,10 @@ Future<List<String>?> askText(BuildContext context, String title,
       actions: [
         CupertinoDialogAction(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
         CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Guardar')),
+          isDefaultAction: true,
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Guardar'),
+        ),
       ],
     ),
   );
@@ -449,8 +451,11 @@ Future<void> callNumber(BuildContext context, String number) async {
 
   final ok = status == 'ok';
   if (!ok && context.mounted) {
-    await showMessage(context, 'No se pudo llamar',
-        'Revisa que la app tenga permiso de Teléfono y que sea la app de llamadas predeterminada.');
+    await showMessage(
+      context,
+      'No se pudo llamar',
+      'Revisa que la app tenga permiso de Teléfono y que sea la app de llamadas predeterminada.',
+    );
   }
 }
 
@@ -461,17 +466,17 @@ Future<void> blockFlow(BuildContext context, String number) async {
 }
 
 Future<void> reportFlow(BuildContext context, String number) async {
-  final r = await askText(context, 'Reportar como spam',
-      hints: ['Etiqueta (ej. ventas, cobranza, estafa)']);
+  final r = await askText(context, 'Reportar como spam', hints: ['Etiqueta (ej. ventas, cobranza, estafa)']);
   if (r == null) return;
   await Native.blockNumber(number);
   final sent = await Native.reportSpam(number, r[0]);
   if (context.mounted) {
     await showMessage(
-        context,
-        'Número bloqueado',
-        sent
-            ? 'También se envió el reporte a la base en línea.'
-            : 'No se envió a la base en línea (sin servidor configurado o sin conexión).');
+      context,
+      'Número bloqueado',
+      sent
+          ? 'También se envió el reporte a la base en línea.'
+          : 'No se envió a la base en línea (sin servidor configurado o sin conexión).',
+    );
   }
 }

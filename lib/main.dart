@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'core/design/tokens.dart';
+
 import 'package:flutter/services.dart';
 
 import 'call_screen.dart';
@@ -45,8 +46,7 @@ class PhoneApp extends StatelessWidget {
             primaryColor: AppTheme.accents[AppTheme.accent.value],
           ),
           builder: (context, child) {
-            final dark = m == 2 ||
-                (m == 0 && MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+            final dark = m == 2 || (m == 0 && MediaQuery.platformBrightnessOf(context) == Brightness.dark);
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
                 statusBarColor: Brand.transparent,
@@ -123,8 +123,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       }
       final ctx = navKey.currentContext;
       if (ctx != null) {
-        showMessage(ctx, video ? 'Video de llamada guardado' : 'Tono de llamada guardado',
-            'Se usará cuando te llamen. Puedes cambiarlo en Más > Pantalla de llamada.');
+        showMessage(
+          ctx,
+          video ? 'Video de llamada guardado' : 'Tono de llamada guardado',
+          'Se usará cuando te llamen. Puedes cambiarlo en Más > Pantalla de llamada.',
+        );
       }
       return;
     }
@@ -179,18 +182,16 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                         width: double.infinity,
                         margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                            color: Brand.success, borderRadius: BorderRadius.circular(16)),
+                        decoration: BoxDecoration(color: Brand.success, borderRadius: BorderRadius.circular(16)),
                         child: const Row(
                           children: [
                             Icon(CupertinoIcons.phone_fill, color: Brand.white, size: 18),
                             SizedBox(width: 10),
                             Expanded(
-                              child: Text('Llamada en curso · toca para volver',
-                                  style: TextStyle(
-                                      color: Brand.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600)),
+                              child: Text(
+                                'Llamada en curso · toca para volver',
+                                style: TextStyle(color: Brand.white, fontSize: 15, fontWeight: FontWeight.w600),
+                              ),
                             ),
                           ],
                         ),
@@ -272,18 +273,16 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 width: on ? 26 : 0,
                 height: 3,
                 margin: const EdgeInsets.only(bottom: 5),
-                decoration: BoxDecoration(
-                    gradient: brandGradient(context), borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(gradient: brandGradient(context), borderRadius: BorderRadius.circular(2)),
               ),
               Icon(icon, size: 24, color: color),
               const SizedBox(height: 3),
-              Text(text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                      color: color)),
+              Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: color),
+              ),
             ],
           ),
         ),
@@ -311,12 +310,10 @@ class _Splash extends StatelessWidget {
         children: [
           Image.asset('assets/icon.png', width: 150, height: 150),
           const SizedBox(height: 26),
-          const Text('NEXLIA',
-              style: TextStyle(
-                  color: Brand.white,
-                  fontSize: 44,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2)),
+          const Text(
+            'NEXLIA',
+            style: TextStyle(color: Brand.white, fontSize: 44, fontWeight: FontWeight.w800, letterSpacing: 2),
+          ),
           const SizedBox(height: 6),
           const Text('Conecta mejor', style: TextStyle(color: Brand.white80, fontSize: 18)),
           const SizedBox(height: 60),

@@ -25,10 +25,11 @@ Future<void> _loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'] ?? '';
   final material = '$root/bin/cache/artifacts/material_fonts';
   ByteData read(String p) => ByteData.sublistView(File(p).readAsBytesSync());
-  final weights = ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']
-      .map((f) => '$material/$f')
-      .where((p) => File(p).existsSync())
-      .toList();
+  final weights = [
+    'Roboto-Regular.ttf',
+    'Roboto-Medium.ttf',
+    'Roboto-Bold.ttf',
+  ].map((f) => '$material/$f').where((p) => File(p).existsSync()).toList();
   if (weights.isEmpty) throw StateError('No se encontró Roboto en $material');
   for (final family in [
     'Roboto',
@@ -78,39 +79,46 @@ void main() {
     if (!full) return (chat, SmsRepository(FakeSmsSource()));
     await chat.setDemo(true);
     final src = FakeSmsSource(perm: SmsPermission.granted)
-      ..simInfo = const SmsSimInfo(slots: 2, active: [SimSubscription(1, 'Claro', 1), SimSubscription(2, 'Movistar', 2)])
+      ..simInfo = const SmsSimInfo(
+        slots: 2,
+        active: [SimSubscription(1, 'Claro', 1), SimSubscription(2, 'Movistar', 2)],
+      )
       ..data = [
         SmsThread(
-            threadId: '1',
-            address: '+51900000001',
-            snippet: 'Tu código de verificación de prueba es 000000',
-            date: now.subtract(const Duration(minutes: 12)),
-            unreadCount: 1,
-            subId: 2),
+          threadId: '1',
+          address: '+51900000001',
+          snippet: 'Tu código de verificación de prueba es 000000',
+          date: now.subtract(const Duration(minutes: 12)),
+          unreadCount: 1,
+          subId: 2,
+        ),
         SmsThread(
-            threadId: '2',
-            address: '+51900000002',
-            snippet: 'Llego en 10 minutos',
-            date: now.subtract(const Duration(days: 1)),
-            subId: 1),
+          threadId: '2',
+          address: '+51900000002',
+          snippet: 'Llego en 10 minutos',
+          date: now.subtract(const Duration(days: 1)),
+          subId: 1,
+        ),
       ]
       ..msgs['1'] = [
         SmsMessage(
-            id: '1',
-            threadId: '1',
-            address: '+51900000001',
-            body: 'Hola, ¿recibiste el pedido?',
-            date: now.subtract(const Duration(hours: 2)),
-            box: SmsBox.sent,
-            subId: 2),
+          id: '1',
+          threadId: '1',
+          address: '+51900000001',
+          body: 'Hola, ¿recibiste el pedido?',
+          date: now.subtract(const Duration(hours: 2)),
+          box: SmsBox.sent,
+          subId: 2,
+        ),
         SmsMessage(
-            id: '2',
-            threadId: '1',
-            address: '+51900000001',
-            body: 'Tu código de verificación de prueba es 000000',
-            date: now.subtract(const Duration(minutes: 12)),
-            box: SmsBox.inbox,
-            subId: 2),
+          id: '2',
+          threadId: '1',
+          address: '+51900000001',
+          body: 'Tu código de verificación de prueba es 000000',
+          date: now.subtract(const Duration(minutes: 12)),
+          box: SmsBox.inbox,
+          subId: 2,
+        ),
       ];
     final sms = SmsRepository(src, store: consented());
     await sms.load();
@@ -118,25 +126,27 @@ void main() {
   }
 
   String name(String a) => switch (a) {
-        '+51900000001' => 'Tienda (prueba)',
-        '+51900000002' => 'Carlos (prueba)',
-        _ => a,
-      };
+    '+51900000001' => 'Tienda (prueba)',
+    '+51900000002' => 'Carlos (prueba)',
+    _ => a,
+  };
 
   Widget app(Widget home, Brightness b, {double scale = 1, bool semantics = false}) => RepaintBoundary(
-        key: key,
-        child: CupertinoApp(
-          debugShowCheckedModeBanner: false,
-          showSemanticsDebugger: semantics,
-          theme: CupertinoThemeData(brightness: b, primaryColor: AppTheme.accents[0]),
-          builder: (c, child) =>
-              MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
-          home: CupertinoPageScaffold(
-            backgroundColor: b == Brightness.dark ? const Color(0xFF050A16) : const Color(0xFFFFFFFF),
-            child: SafeArea(child: home),
-          ),
-        ),
-      );
+    key: key,
+    child: CupertinoApp(
+      debugShowCheckedModeBanner: false,
+      showSemanticsDebugger: semantics,
+      theme: CupertinoThemeData(brightness: b, primaryColor: AppTheme.accents[0]),
+      builder: (c, child) => MediaQuery(
+        data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
+      home: CupertinoPageScaffold(
+        backgroundColor: b == Brightness.dark ? const Color(0xFF050A16) : const Color(0xFFFFFFFF),
+        child: SafeArea(child: home),
+      ),
+    ),
+  );
 
   setUpAll(() async {
     if (_dir.isNotEmpty) await _loadFonts();

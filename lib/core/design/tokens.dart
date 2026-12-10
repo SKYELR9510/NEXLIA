@@ -77,5 +77,4 @@ abstract final class Brand {
   static const Color failedSolid = Color(0xFFC62828);
   static const Color failedInkLight = Color(0xFFD70015);
   static const Color failedInkDark = Color(0xFFFF6B60);
-
 }

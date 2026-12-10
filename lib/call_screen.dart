@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'core/design/tokens.dart';
+
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
@@ -21,8 +22,7 @@ class CallScreen extends StatefulWidget {
   /// La llamada sigue, pero el usuario salió a marcar otro número.
   static final ValueNotifier<bool> minimized = ValueNotifier<bool>(false);
 
-  static void show(GlobalKey<NavigatorState> nav, Map<dynamic, dynamic> state,
-      {bool force = false}) {
+  static void show(GlobalKey<NavigatorState> nav, Map<dynamic, dynamic> state, {bool force = false}) {
     final n = nav.currentState;
     final st = state['state'];
     if (force || st == 'ringing' || st == 'dialing' || st == 'selectAccount') {
@@ -31,15 +31,17 @@ class CallScreen extends StatefulWidget {
     if (_open || n == null || minimized.value) return;
     _open = true;
     n
-        .push(PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => CallScreen(initial: state),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-          transitionDuration: const Duration(milliseconds: 220),
-        ))
+        .push(
+          PageRouteBuilder<void>(
+            pageBuilder: (_, _, _) => CallScreen(initial: state),
+            transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+            transitionDuration: const Duration(milliseconds: 220),
+          ),
+        )
         .then((_) {
-      _open = false;
-      AppData.i.reload();
-    });
+          _open = false;
+          AppData.i.reload();
+        });
   }
 
   @override
@@ -136,9 +138,7 @@ class _CallScreenState extends State<CallScreen> {
     final ringing = state == 'ringing';
     final ended = state == 'disconnected';
     final choosingSim = state == 'selectAccount';
-    final accounts = ((st['accounts'] as List?) ?? const [])
-        .map((a) => SimInfo.fromMap(a as Map))
-        .toList();
+    final accounts = ((st['accounts'] as List?) ?? const []).map((a) => SimInfo.fromMap(a as Map)).toList();
     final sim = (st['sim'] ?? '').toString();
 
     final video = CallStyle.ringVideo.value;
@@ -180,14 +180,11 @@ class _CallScreenState extends State<CallScreen> {
               children: [
                 if (ringing && video.isNotEmpty)
                   Positioned.fill(
-                    child: RingVideo(
-                        path: video,
-                        sound: CallStyle.ringSound.value && spam.isEmpty && tone.isEmpty),
+                    child: RingVideo(path: video, sound: CallStyle.ringSound.value && spam.isEmpty && tone.isEmpty),
                   )
                 else if (bg.isNotEmpty)
                   Positioned.fill(
-                    child: Image.file(File(bg),
-                        fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox()),
+                    child: Image.file(File(bg), fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox()),
                   )
                 else if (photoContact != null)
                   Positioned.fill(child: _BlurPhoto(contact: photoContact)),
@@ -205,97 +202,111 @@ class _CallScreenState extends State<CallScreen> {
                       ),
                     ),
                   ),
-                if (ringing && tone.isNotEmpty && spam.isEmpty)
-                  RingVideo(path: tone, sound: true, audioOnly: true),
+                if (ringing && tone.isNotEmpty && spam.isEmpty) RingVideo(path: tone, sound: true, audioOnly: true),
                 Positioned.fill(
                   child: SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: 40),
-                  Text(_status,
-                      style: TextStyle(
-                          fontSize: state == 'active' ? 24 : 18,
-                          fontWeight: FontWeight.w500,
-                          color: Brand.white90)),
-                  const SizedBox(height: 22),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Brand.white20),
-                    child: Avatar(name, size: 132, contact: AppData.i.contactFor(number)),
-                  ),
-                  const SizedBox(height: 18),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(title,
-                          maxLines: 1,
-                          style: const TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w700,
-                              color: CupertinoColors.white)),
-                    ),
-                  ),
-                  if (name.isNotEmpty && number.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(number,
-                          style: const TextStyle(fontSize: 17, color: Brand.white60)),
-                    ),
-                  if (sim.isNotEmpty && !choosingSim)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        decoration: BoxDecoration(
-                            color: Brand.white18, borderRadius: BorderRadius.circular(12)),
-                        child: Text(sim,
-                            style: const TextStyle(
-                                fontSize: 13,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 40),
+                        Text(
+                          _status,
+                          style: TextStyle(
+                            fontSize: state == 'active' ? 24 : 18,
+                            fontWeight: FontWeight.w500,
+                            color: Brand.white90,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Brand.white20),
+                          child: Avatar(name, size: 132, contact: AppData.i.contactFor(number)),
+                        ),
+                        const SizedBox(height: 18),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w700,
+                                color: CupertinoColors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (name.isNotEmpty && number.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(number, style: const TextStyle(fontSize: 17, color: Brand.white60)),
+                          ),
+                        if (sim.isNotEmpty && !choosingSim)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              decoration: BoxDecoration(color: Brand.white18, borderRadius: BorderRadius.circular(12)),
+                              child: Text(
+                                sim,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: CupertinoColors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (spam.isNotEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(top: 14),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Brand.dangerOverlay,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'Posible spam · $spam',
+                              style: const TextStyle(
+                                color: Brand.dangerSoft,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: CupertinoColors.white)),
-                      ),
+                              ),
+                            ),
+                          ),
+                        const Spacer(),
+                        if (choosingSim)
+                          _simPicker(accounts)
+                        else if (keypad && !ringing && !ended)
+                          _dtmfPad()
+                        else if (!keypad && !ringing && !ended)
+                          _controls(),
+                        if (ringing && number.isNotEmpty) _quickReply(),
+                        const SizedBox(height: 28),
+                        if (ringing)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 48),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _round(CupertinoIcons.phone_down_fill, Brand.danger, 'Rechazar', Native.hangup),
+                                _round(CupertinoIcons.phone_fill, Brand.successBright, 'Aceptar', Native.answer),
+                              ],
+                            ),
+                          )
+                        else if (!ended)
+                          _round(
+                            CupertinoIcons.phone_down_fill,
+                            Brand.danger,
+                            choosingSim ? 'Cancelar' : (keypad ? 'Ocultar teclado' : 'Finalizar'),
+                            Native.hangup,
+                            onLabelTap: keypad ? () => setState(() => keypad = false) : null,
+                          ),
+                        const SizedBox(height: 44),
+                      ],
                     ),
-                  if (spam.isNotEmpty)
-                    Container(
-                      margin: const EdgeInsets.only(top: 14),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                          color: Brand.dangerOverlay, borderRadius: BorderRadius.circular(20)),
-                      child: Text('Posible spam · $spam',
-                          style: const TextStyle(
-                              color: Brand.dangerSoft, fontSize: 14, fontWeight: FontWeight.w600)),
-                    ),
-                  const Spacer(),
-                  if (choosingSim)
-                    _simPicker(accounts)
-                  else if (keypad && !ringing && !ended)
-                    _dtmfPad()
-                  else if (!keypad && !ringing && !ended)
-                    _controls(),
-                  if (ringing && number.isNotEmpty) _quickReply(),
-                  const SizedBox(height: 28),
-                  if (ringing)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 48),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _round(CupertinoIcons.phone_down_fill, Brand.danger, 'Rechazar',
-                              Native.hangup),
-                          _round(CupertinoIcons.phone_fill, Brand.successBright, 'Aceptar',
-                              Native.answer),
-                        ],
-                      ),
-                    )
-                  else if (!ended)
-                    _round(CupertinoIcons.phone_down_fill, Brand.danger,
-                        choosingSim ? 'Cancelar' : (keypad ? 'Ocultar teclado' : 'Finalizar'),
-                        Native.hangup,
-                        onLabelTap: keypad ? () => setState(() => keypad = false) : null),
-                  const SizedBox(height: 44),
-                ],
-              ),
                   ),
                 ),
               ],
@@ -306,8 +317,7 @@ class _CallScreenState extends State<CallScreen> {
     );
   }
 
-  Widget _round(IconData icon, Color color, String text, Future<bool> Function() action,
-      {VoidCallback? onLabelTap}) {
+  Widget _round(IconData icon, Color color, String text, Future<bool> Function() action, {VoidCallback? onLabelTap}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -354,18 +364,16 @@ class _CallScreenState extends State<CallScreen> {
                 duration: const Duration(milliseconds: 160),
                 width: 70,
                 height: 70,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: on ? CupertinoColors.white : Brand.white18,
-                ),
-                child: Icon(icon,
-                    size: 28, color: on ? Brand.navy800 : CupertinoColors.white),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: on ? CupertinoColors.white : Brand.white18),
+                child: Icon(icon, size: 28, color: on ? Brand.navy800 : CupertinoColors.white),
               ),
               const SizedBox(height: 8),
-              Text(text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: CupertinoColors.white, fontSize: 13)),
+              Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: CupertinoColors.white, fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -379,11 +387,7 @@ class _CallScreenState extends State<CallScreen> {
       color: Brand.white20,
       borderRadius: BorderRadius.circular(22),
       onPressed: () async {
-        const options = [
-          'Te llamo en un momento.',
-          'Estoy ocupado, te escribo luego.',
-          '¿Me escribes por WhatsApp?',
-        ];
+        const options = ['Te llamo en un momento.', 'Estoy ocupado, te escribo luego.', '¿Me escribes por WhatsApp?'];
         final pick = await showCupertinoModalPopup<String>(
           context: context,
           builder: (ctx) => CupertinoActionSheet(
@@ -393,7 +397,9 @@ class _CallScreenState extends State<CallScreen> {
                 CupertinoActionSheetAction(onPressed: () => Navigator.pop(ctx, o), child: Text(o)),
             ],
             cancelButton: CupertinoActionSheetAction(
-                onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
           ),
         );
         if (pick != null) Native.rejectWithMessage(pick);
@@ -403,9 +409,10 @@ class _CallScreenState extends State<CallScreen> {
         children: [
           Icon(CupertinoIcons.chat_bubble_fill, color: CupertinoColors.white, size: 16),
           SizedBox(width: 8),
-          Text('Responder con mensaje',
-              style: TextStyle(
-                  color: CupertinoColors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(
+            'Responder con mensaje',
+            style: TextStyle(color: CupertinoColors.white, fontSize: 14, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -442,12 +449,9 @@ class _CallScreenState extends State<CallScreen> {
         children: [
           Row(
             children: [
-              _toggle(CupertinoIcons.mic_slash_fill, 'Silenciar', muted,
-                  () => Native.setMuted(!muted)),
-              _toggle(CupertinoIcons.circle_grid_3x3_fill, 'Teclado', false,
-                  () => setState(() => keypad = true)),
-              _toggle(CupertinoIcons.speaker_3_fill, 'Altavoz', speaker,
-                  () => Native.setSpeaker(!speaker)),
+              _toggle(CupertinoIcons.mic_slash_fill, 'Silenciar', muted, () => Native.setMuted(!muted)),
+              _toggle(CupertinoIcons.circle_grid_3x3_fill, 'Teclado', false, () => setState(() => keypad = true)),
+              _toggle(CupertinoIcons.speaker_3_fill, 'Altavoz', speaker, () => Native.setSpeaker(!speaker)),
             ],
           ),
           const SizedBox(height: 24),
@@ -460,10 +464,13 @@ class _CallScreenState extends State<CallScreen> {
               if (two)
                 _toggle(CupertinoIcons.arrow_swap, 'Cambiar', false, Native.swapCalls)
               else
-                _toggle(CupertinoIcons.pause_fill, holding ? 'Reanudar' : 'En espera', holding,
-                    Native.toggleHold),
-              _toggle(CupertinoIcons.bluetooth, 'Bluetooth', bluetooth,
-                  btAvailable ? () => Native.setBluetooth(!bluetooth) : null),
+                _toggle(CupertinoIcons.pause_fill, holding ? 'Reanudar' : 'En espera', holding, Native.toggleHold),
+              _toggle(
+                CupertinoIcons.bluetooth,
+                'Bluetooth',
+                bluetooth,
+                btAvailable ? () => Native.setBluetooth(!bluetooth) : null,
+              ),
             ],
           ),
         ],
@@ -478,14 +485,17 @@ class _CallScreenState extends State<CallScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         children: [
-          const Text('¿Con qué SIM quieres llamar?',
-              style: TextStyle(
-                  color: CupertinoColors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+          const Text(
+            '¿Con qué SIM quieres llamar?',
+            style: TextStyle(color: CupertinoColors.white, fontSize: 17, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 16),
           if (accounts.isEmpty)
-            const Text('No se pudieron leer las SIM del teléfono.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Brand.white70, fontSize: 15)),
+            const Text(
+              'No se pudieron leer las SIM del teléfono.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Brand.white70, fontSize: 15),
+            ),
           for (final a in accounts)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -498,21 +508,18 @@ class _CallScreenState extends State<CallScreen> {
                 child: Container(
                   height: 64,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                      color: Brand.white18, borderRadius: BorderRadius.circular(18)),
+                  decoration: BoxDecoration(color: Brand.white18, borderRadius: BorderRadius.circular(18)),
                   child: Row(
                     children: [
                       Container(
                         width: 36,
                         height: 36,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                            shape: BoxShape.circle, color: CupertinoColors.white),
-                        child: Text('${a.slot}',
-                            style: const TextStyle(
-                                color: Brand.navy800,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700)),
+                        decoration: const BoxDecoration(shape: BoxShape.circle, color: CupertinoColors.white),
+                        child: Text(
+                          '${a.slot}',
+                          style: const TextStyle(color: Brand.navy800, fontSize: 17, fontWeight: FontWeight.w700),
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -520,16 +527,18 @@ class _CallScreenState extends State<CallScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(a.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: CupertinoColors.white,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600)),
+                            Text(
+                              a.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: CupertinoColors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             if (a.number.isNotEmpty)
-                              Text(a.number,
-                                  style: const TextStyle(color: Brand.white60, fontSize: 13)),
+                              Text(a.number, style: const TextStyle(color: Brand.white60, fontSize: 13)),
                           ],
                         ),
                       ),
@@ -550,9 +559,11 @@ class _CallScreenState extends State<CallScreen> {
       children: [
         SizedBox(
           height: 36,
-          child: Text(typed,
-              maxLines: 1,
-              style: const TextStyle(color: CupertinoColors.white, fontSize: 26, letterSpacing: 2)),
+          child: Text(
+            typed,
+            maxLines: 1,
+            style: const TextStyle(color: CupertinoColors.white, fontSize: 26, letterSpacing: 2),
+          ),
         ),
         const SizedBox(height: 8),
         for (var r = 0; r < 4; r++)
@@ -569,18 +580,21 @@ class _CallScreenState extends State<CallScreen> {
                         final k = keys[r * 3 + c];
                         HapticFeedback.lightImpact();
                         Native.dtmf(k);
-                        setState(() => typed = (typed + k).length > 18
-                            ? (typed + k).substring((typed + k).length - 18)
-                            : typed + k);
+                        setState(
+                          () => typed = (typed + k).length > 18
+                              ? (typed + k).substring((typed + k).length - 18)
+                              : typed + k,
+                        );
                       },
                       child: Container(
                         width: 70,
                         height: 70,
                         alignment: Alignment.center,
-                        decoration:
-                            const BoxDecoration(shape: BoxShape.circle, color: Brand.white20),
-                        child: Text(keys[r * 3 + c],
-                            style: const TextStyle(color: CupertinoColors.white, fontSize: 30)),
+                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Brand.white20),
+                        child: Text(
+                          keys[r * 3 + c],
+                          style: const TextStyle(color: CupertinoColors.white, fontSize: 30),
+                        ),
                       ),
                     ),
                   ),
@@ -619,8 +633,10 @@ class _RingVideoState extends State<RingVideo> {
 
   Future<void> _start() async {
     try {
-      final ctrl = VideoPlayerController.file(File(widget.path),
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      final ctrl = VideoPlayerController.file(
+        File(widget.path),
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
       c = ctrl;
       await ctrl.initialize();
       await ctrl.setLooping(true);
@@ -672,12 +688,14 @@ class _BlurPhoto extends StatelessWidget {
             scale: 1.2,
             child: ImageFiltered(
               imageFilter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-              child: Image.memory(bytes,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                  gaplessPlayback: true,
-                  errorBuilder: (context, _, _) => const SizedBox()),
+              child: Image.memory(
+                bytes,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                gaplessPlayback: true,
+                errorBuilder: (context, _, _) => const SizedBox(),
+              ),
             ),
           ),
         );

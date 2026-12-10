@@ -34,38 +34,38 @@ class InboxItem {
 }
 
 List<InboxItem> chatItems(ChatRepository chat) => [
-      for (final c in chat.conversations)
-        () {
-          final last = chat.lastMessage(c.id);
-          final msgs = chat.messagesOf(c.id);
-          return InboxItem(
-            channel: MessageChannel.chat,
-            id: c.id,
-            title: c.peer.displayName,
-            preview: last == null ? '' : (last.fromMe ? 'Tú: ${last.text}' : last.text),
-            time: (last?.createdAt ?? c.updatedAt).toLocal(),
-            unread: c.unreadCount,
-            pending: chat.pendingCount(c.id),
-            failed: msgs.any((m) => m.fromMe && m.status == ChatMessageStatus.failed),
-            isDemo: c.isDemo,
-          );
-        }(),
-    ];
+  for (final c in chat.conversations)
+    () {
+      final last = chat.lastMessage(c.id);
+      final msgs = chat.messagesOf(c.id);
+      return InboxItem(
+        channel: MessageChannel.chat,
+        id: c.id,
+        title: c.peer.displayName,
+        preview: last == null ? '' : (last.fromMe ? 'Tú: ${last.text}' : last.text),
+        time: (last?.createdAt ?? c.updatedAt).toLocal(),
+        unread: c.unreadCount,
+        pending: chat.pendingCount(c.id),
+        failed: msgs.any((m) => m.fromMe && m.status == ChatMessageStatus.failed),
+        isDemo: c.isDemo,
+      );
+    }(),
+];
 
 List<InboxItem> smsItems(SmsRepository sms, String Function(String address) nameFor) => [
-      for (final t in sms.threads)
-        InboxItem(
-          channel: MessageChannel.sms,
-          id: t.threadId,
-          // Borradores o remitentes sin número: el proveedor puede dar la dirección vacía.
-          title: t.address.trim().isEmpty ? 'Sin número' : nameFor(t.address),
-          preview: t.snippet,
-          time: t.date,
-          unread: t.unreadCount,
-          simLabel: sms.simLabel(t.subId),
-          address: t.address,
-        ),
-    ];
+  for (final t in sms.threads)
+    InboxItem(
+      channel: MessageChannel.sms,
+      id: t.threadId,
+      // Borradores o remitentes sin número: el proveedor puede dar la dirección vacía.
+      title: t.address.trim().isEmpty ? 'Sin número' : nameFor(t.address),
+      preview: t.snippet,
+      time: t.date,
+      unread: t.unreadCount,
+      simLabel: sms.simLabel(t.subId),
+      address: t.address,
+    ),
+];
 
 /// Combina, filtra, busca y ordena (más reciente primero). Función pura.
 List<InboxItem> buildInbox(List<InboxItem> items, InboxFilter filter, String query) {
@@ -77,8 +77,7 @@ List<InboxItem> buildInbox(List<InboxItem> items, InboxFilter filter, String que
     return i.title.toLowerCase().contains(q) ||
         i.preview.toLowerCase().contains(q) ||
         i.address.toLowerCase().contains(q);
-  }).toList()
-    ..sort((a, b) => b.time.compareTo(a.time));
+  }).toList()..sort((a, b) => b.time.compareTo(a.time));
   return out;
 }
 

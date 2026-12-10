@@ -6,11 +6,10 @@ import 'package:phone/messaging/chat_api.dart';
 import 'package:phone/messaging/chat_repository.dart';
 import 'package:phone/messaging/conversation_page.dart';
 
-
 Widget app(Widget home) => CupertinoApp(
-      theme: CupertinoThemeData(brightness: Brightness.light, primaryColor: AppTheme.accents[0]),
-      home: CupertinoPageScaffold(child: home),
-    );
+  theme: CupertinoThemeData(brightness: Brightness.light, primaryColor: AppTheme.accents[0]),
+  home: CupertinoPageScaffold(child: home),
+);
 
 String conv(String id, {required bool demo}) =>
     '{"id":"$id","peer":{"id":"u-$id","displayName":"Persona $id"},'

@@ -28,12 +28,12 @@ void main() {
   tearDown(() => server.close(force: true));
 
   HttpChatApi api({String? token = 'tok-prueba', Duration timeout = const Duration(seconds: 3)}) => HttpChatApi(
-        baseUrl: Uri.parse('http://127.0.0.1:${server.port}/api'),
-        token: () async => token,
-        myUserId: 'yo',
-        timeout: timeout,
-        allowInsecureHttp: true,
-      );
+    baseUrl: Uri.parse('http://127.0.0.1:${server.port}/api'),
+    token: () async => token,
+    myUserId: 'yo',
+    timeout: timeout,
+    allowInsecureHttp: true,
+  );
 
   void reply(int status, [Object? json]) {
     handler = (r) async {
@@ -47,10 +47,14 @@ void main() {
   }
 
   test('exige HTTPS salvo en pruebas locales', () {
-    expect(() => HttpChatApi(baseUrl: Uri.parse('http://ejemplo.invalid'), token: () async => 't', myUserId: 'x'),
-        throwsArgumentError);
-    expect(HttpChatApi(baseUrl: Uri.parse('https://ejemplo.invalid'), token: () async => 't', myUserId: 'x').isConfigured,
-        isTrue);
+    expect(
+      () => HttpChatApi(baseUrl: Uri.parse('http://ejemplo.invalid'), token: () async => 't', myUserId: 'x'),
+      throwsArgumentError,
+    );
+    expect(
+      HttpChatApi(baseUrl: Uri.parse('https://ejemplo.invalid'), token: () async => 't', myUserId: 'x').isConfigured,
+      isTrue,
+    );
   });
 
   test('HTTP de pruebas se limita a loopback', () {
@@ -73,7 +77,14 @@ void main() {
 
   test('envío: ruta, Bearer, Idempotency-Key y cuerpo; 201 devuelve el mensaje', () async {
     reply(201, {
-      'message': {'id': 'm1', 'clientId': 'c-1', 'senderId': 'yo', 'text': 'hola', 'createdAt': '2026-05-01T10:00:00Z', 'status': 'sent'}
+      'message': {
+        'id': 'm1',
+        'clientId': 'c-1',
+        'senderId': 'yo',
+        'text': 'hola',
+        'createdAt': '2026-05-01T10:00:00Z',
+        'status': 'sent',
+      },
     });
     final m = await api().sendMessage('conv 1', 'c-1', 'hola');
     final r = seen.single;
@@ -90,8 +101,8 @@ void main() {
   test('lista de mensajes: paginación por consulta y remitente ajeno', () async {
     reply(200, {
       'messages': [
-        {'id': 'm2', 'senderId': 'otra', 'text': 'hey', 'createdAt': '2026-05-01T10:00:00Z', 'status': 'delivered'}
-      ]
+        {'id': 'm2', 'senderId': 'otra', 'text': 'hey', 'createdAt': '2026-05-01T10:00:00Z', 'status': 'delivered'},
+      ],
     });
     final list = await api().fetchMessages('c1', before: 'm9', limit: 20);
     expect(seen.single.uri.queryParameters, {'limit': '20', 'before': 'm9'});
@@ -117,7 +128,6 @@ void main() {
     };
     await expectLater(api().listConversations(), throwsA(isA<ChatServerError>()));
   });
-
 
   test('UTF-8 inválido produce error controlado', () async {
     handler = (r) async {
@@ -156,7 +166,11 @@ void main() {
     final port = s.port;
     await s.close();
     final a = HttpChatApi(
-        baseUrl: Uri.parse('http://127.0.0.1:$port'), token: () async => 't', myUserId: 'x', allowInsecureHttp: true);
+      baseUrl: Uri.parse('http://127.0.0.1:$port'),
+      token: () async => 't',
+      myUserId: 'x',
+      allowInsecureHttp: true,
+    );
     await expectLater(a.listConversations(), throwsA(isA<ChatNetworkError>()));
   });
 
@@ -174,8 +188,10 @@ void main() {
 
   test('servidor que no responde: tiempo agotado como error de red', () async {
     handler = (r) => Completer<void>().future; // nunca responde
-    await expectLater(api(timeout: const Duration(milliseconds: 300)).listConversations(),
-        throwsA(isA<ChatNetworkError>()));
+    await expectLater(
+      api(timeout: const Duration(milliseconds: 300)).listConversations(),
+      throwsA(isA<ChatNetworkError>()),
+    );
   });
   test('rechaza redirecciones sin enviar el token a otro destino', () async {
     handler = (r) async {
@@ -195,5 +211,4 @@ void main() {
     };
     await expectLater(api().listConversations(), throwsA(isA<ChatServerError>()));
   });
-
 }

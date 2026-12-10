@@ -33,42 +33,94 @@ class MorePage extends StatelessWidget {
       padding: EdgeInsets.only(bottom: barSpace(context) + 12),
       children: [
         const ScreenTitle('Configuración'),
-        _row(context, CupertinoIcons.paintbrush_fill, Brand.warning, 'Apariencia', modeName,
-            () => _push(context, const AppearancePage())),
-        _row(context, CupertinoIcons.photo_fill, Brand.blueSystem, 'Pantalla de llamada',
-            'Fondo propio y video al recibir llamadas', () => _push(context, const CallStylePage())),
-        _row(context, CupertinoIcons.antenna_radiowaves_left_right, Brand.cyanDeep,
-            'SIM para llamar', _simSubtitle(), () => _push(context, const SimSettingsPage())),
-        _row(context, CupertinoIcons.recordingtape, Brand.electric, 'Buzón de voz',
-            'Llamar al buzón de tu operador', () => _push(context, const VoicemailPage(asTab: false))),
-        _row(context, CupertinoIcons.chat_bubble_2_fill, Brand.teal, 'Mensajes',
-            'NEXLIA Chat, SMS y conversaciones de prueba',
-            () => _push(context, MessagingSettingsPage(chat: Messaging.chat, sms: Messaging.sms))),
-        _row(context, CupertinoIcons.shield_lefthalf_fill, Brand.blue700,
-            'Bloqueo de llamadas', 'Spam, desconocidos y números bloqueados',
-            () => _push(context, const SpamPage())),
-        _row(context, CupertinoIcons.speaker_2_fill, Brand.slate700, 'Sonidos y vibración',
-            'Tono de llamada del teléfono', () => Native.openSettings('sound')),
-        _row(context, CupertinoIcons.bell_fill, Brand.danger, 'Notificaciones',
-            'Avisos de llamadas de NEXLIA', () => Native.openSettings('notifications')),
-        _row(context, CupertinoIcons.antenna_radiowaves_left_right, Brand.teal,
-            'SIM y redes', 'Ajustes de red del teléfono', () => Native.openSettings('sim')),
         _row(
-            context,
-            CupertinoIcons.phone_circle_fill,
-            Brand.electric,
-            'App de teléfono',
-            AppData.i.isDefault ? 'NEXLIA es tu Teléfono predeterminado' : 'Toca para activar NEXLIA',
-            () async {
-          if (AppData.i.isDefault) {
-            await Native.openSettings('defaults');
-          } else {
-            await Native.requestDefaultDialer();
-            await AppData.i.reload();
-          }
-        }),
-        _row(context, CupertinoIcons.info_circle_fill, Brand.mutedLight, 'Acerca de NEXLIA', '',
-            () async {
+          context,
+          CupertinoIcons.paintbrush_fill,
+          Brand.warning,
+          'Apariencia',
+          modeName,
+          () => _push(context, const AppearancePage()),
+        ),
+        _row(
+          context,
+          CupertinoIcons.photo_fill,
+          Brand.blueSystem,
+          'Pantalla de llamada',
+          'Fondo propio y video al recibir llamadas',
+          () => _push(context, const CallStylePage()),
+        ),
+        _row(
+          context,
+          CupertinoIcons.antenna_radiowaves_left_right,
+          Brand.cyanDeep,
+          'SIM para llamar',
+          _simSubtitle(),
+          () => _push(context, const SimSettingsPage()),
+        ),
+        _row(
+          context,
+          CupertinoIcons.recordingtape,
+          Brand.electric,
+          'Buzón de voz',
+          'Llamar al buzón de tu operador',
+          () => _push(context, const VoicemailPage(asTab: false)),
+        ),
+        _row(
+          context,
+          CupertinoIcons.chat_bubble_2_fill,
+          Brand.teal,
+          'Mensajes',
+          'NEXLIA Chat, SMS y conversaciones de prueba',
+          () => _push(context, MessagingSettingsPage(chat: Messaging.chat, sms: Messaging.sms)),
+        ),
+        _row(
+          context,
+          CupertinoIcons.shield_lefthalf_fill,
+          Brand.blue700,
+          'Bloqueo de llamadas',
+          'Spam, desconocidos y números bloqueados',
+          () => _push(context, const SpamPage()),
+        ),
+        _row(
+          context,
+          CupertinoIcons.speaker_2_fill,
+          Brand.slate700,
+          'Sonidos y vibración',
+          'Tono de llamada del teléfono',
+          () => Native.openSettings('sound'),
+        ),
+        _row(
+          context,
+          CupertinoIcons.bell_fill,
+          Brand.danger,
+          'Notificaciones',
+          'Avisos de llamadas de NEXLIA',
+          () => Native.openSettings('notifications'),
+        ),
+        _row(
+          context,
+          CupertinoIcons.antenna_radiowaves_left_right,
+          Brand.teal,
+          'SIM y redes',
+          'Ajustes de red del teléfono',
+          () => Native.openSettings('sim'),
+        ),
+        _row(
+          context,
+          CupertinoIcons.phone_circle_fill,
+          Brand.electric,
+          'App de teléfono',
+          AppData.i.isDefault ? 'NEXLIA es tu Teléfono predeterminado' : 'Toca para activar NEXLIA',
+          () async {
+            if (AppData.i.isDefault) {
+              await Native.openSettings('defaults');
+            } else {
+              await Native.requestDefaultDialer();
+              await AppData.i.reload();
+            }
+          },
+        ),
+        _row(context, CupertinoIcons.info_circle_fill, Brand.mutedLight, 'Acerca de NEXLIA', '', () async {
           final v = await Native.getVersion();
           if (context.mounted) {
             await showMessage(context, 'NEXLIA', 'Conecta mejor\nVersión $v');
@@ -84,8 +136,7 @@ class MorePage extends StatelessWidget {
     return 'Elige SIM 1, SIM 2 o preguntar siempre';
   }
 
-  Widget _row(BuildContext context, IconData icon, Color color, String title, String subtitle,
-      VoidCallback onTap) {
+  Widget _row(BuildContext context, IconData icon, Color color, String title, String subtitle, VoidCallback onTap) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -104,25 +155,27 @@ class MorePage extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(0, 13, 14, 13),
                 decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: separatorColor(context), width: 0.6))),
+                  border: Border(bottom: BorderSide(color: separatorColor(context), width: 0.6)),
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title,
-                              style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                  color: labelColor(context))),
+                          Text(
+                            title,
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context)),
+                          ),
                           if (subtitle.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 2),
-                              child: Text(subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 13, color: secondaryColor(context))),
+                              child: Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, color: secondaryColor(context)),
+                              ),
                             ),
                         ],
                       ),
@@ -181,24 +234,26 @@ class AppearancePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Modo automático',
-                          style: TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context))),
+                      Text(
+                        'Modo automático',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context)),
+                      ),
                       const SizedBox(height: 2),
-                      Text('Sigue el modo claro u oscuro del teléfono',
-                          style: TextStyle(fontSize: 13, color: secondaryColor(context))),
+                      Text(
+                        'Sigue el modo claro u oscuro del teléfono',
+                        style: TextStyle(fontSize: 13, color: secondaryColor(context)),
+                      ),
                     ],
                   ),
                 ),
-                CupertinoSwitch(
-                  value: mode == 0,
-                  onChanged: (v) => AppTheme.setMode(v ? 0 : (dark ? 2 : 1)),
-                ),
+                CupertinoSwitch(value: mode == 0, onChanged: (v) => AppTheme.setMode(v ? 0 : (dark ? 2 : 1))),
               ],
             ),
             const SizedBox(height: 26),
-            Text('Tema de color',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context))),
+            Text(
+              'Tema de color',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context)),
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -211,10 +266,9 @@ class AppearancePage extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: AppTheme.accent.value == i
-                                ? AppTheme.accents[i]
-                                : Brand.transparent,
-                            width: 2.5),
+                          color: AppTheme.accent.value == i ? AppTheme.accents[i] : Brand.transparent,
+                          width: 2.5,
+                        ),
                       ),
                       child: Container(
                         width: 38,
@@ -246,14 +300,16 @@ class AppearancePage extends StatelessWidget {
               color: bg,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                  color: selected ? accentColor(context) : separatorColor(context),
-                  width: selected ? 3 : 1.5),
+                color: selected ? accentColor(context) : separatorColor(context),
+                width: selected ? 3 : 1.5,
+              ),
             ),
             child: Column(
               children: [
                 Container(
-                    height: 12,
-                    decoration: BoxDecoration(color: key, borderRadius: BorderRadius.circular(6))),
+                  height: 12,
+                  decoration: BoxDecoration(color: key, borderRadius: BorderRadius.circular(6)),
+                ),
                 const Spacer(),
                 for (var r = 0; r < 4; r++)
                   Padding(
@@ -263,26 +319,32 @@ class AppearancePage extends StatelessWidget {
                       children: [
                         for (var c = 0; c < 3; c++)
                           Container(
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: key)),
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: key),
+                          ),
                       ],
                     ),
                   ),
                 Container(
-                    width: 20,
-                    height: 20,
-                    decoration:
-                        const BoxDecoration(shape: BoxShape.circle, color: Brand.successBright)),
+                  width: 20,
+                  height: 20,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Brand.successBright),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          Text(name,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: labelColor(context))),
+          Text(
+            name,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: labelColor(context)),
+          ),
           const SizedBox(height: 6),
-          Icon(selected ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle,
-              size: 24, color: selected ? accentColor(context) : secondaryColor(context)),
+          Icon(
+            selected ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle,
+            size: 24,
+            color: selected ? accentColor(context) : secondaryColor(context),
+          ),
         ],
       ),
     );
@@ -332,24 +394,29 @@ class VoicemailPage extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                      color: accentColor(context).withValues(alpha: 0.35),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10)),
+                    color: accentColor(context).withValues(alpha: 0.35),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
                 ],
               ),
               child: const Icon(CupertinoIcons.recordingtape, color: Brand.white, size: 60),
             ),
           ),
           const SizedBox(height: 26),
-          Text('Tus mensajes de voz',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: labelColor(context))),
+          Text(
+            'Tus mensajes de voz',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: labelColor(context)),
+          ),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Text('Llama al buzón de tu operador para escuchar tus mensajes.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: secondaryColor(context))),
+            child: Text(
+              'Llama al buzón de tu operador para escuchar tus mensajes.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+            ),
           ),
           const SizedBox(height: 26),
           Center(
@@ -360,8 +427,11 @@ class VoicemailPage extends StatelessWidget {
               onPressed: () async {
                 final ok = await Native.callVoicemail();
                 if (!ok && context.mounted) {
-                  await showMessage(context, 'No se pudo llamar al buzón',
-                      'Revisa que tu línea tenga buzón de voz configurado.');
+                  await showMessage(
+                    context,
+                    'No se pudo llamar al buzón',
+                    'Revisa que tu línea tenga buzón de voz configurado.',
+                  );
                 }
               },
               child: const Row(
@@ -369,8 +439,10 @@ class VoicemailPage extends StatelessWidget {
                 children: [
                   Icon(CupertinoIcons.phone_fill, color: Brand.white, size: 20),
                   SizedBox(width: 10),
-                  Text('Llamar al buzón',
-                      style: TextStyle(color: Brand.white, fontWeight: FontWeight.w700)),
+                  Text(
+                    'Llamar al buzón',
+                    style: TextStyle(color: Brand.white, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
@@ -389,9 +461,7 @@ class CallStylePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation:
-          Listenable.merge(
-              [CallStyle.background, CallStyle.ringVideo, CallStyle.ringSound, CallStyle.ringTone]),
+      animation: Listenable.merge([CallStyle.background, CallStyle.ringVideo, CallStyle.ringSound, CallStyle.ringTone]),
       builder: (context, _) => _content(context),
     );
   }
@@ -402,11 +472,10 @@ class CallStylePage extends StatelessWidget {
       color: danger ? Brand.dangerTint : fillColor(context),
       borderRadius: BorderRadius.circular(22),
       onPressed: onTap,
-      child: Text(text,
-          style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: danger ? Brand.danger : labelColor(context))),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: danger ? Brand.danger : labelColor(context)),
+      ),
     );
   }
 
@@ -448,10 +517,9 @@ class CallStylePage extends StatelessWidget {
                 ),
                 child: bg.isEmpty
                     ? const Center(
-                        child: Text('Fondo NEXLIA',
-                            style: TextStyle(color: Brand.white80, fontSize: 13)))
-                    : Image.file(File(bg),
-                        fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox()),
+                        child: Text('Fondo NEXLIA', style: TextStyle(color: Brand.white80, fontSize: 13)),
+                      )
+                    : Image.file(File(bg), fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox()),
               ),
             ),
             const SizedBox(height: 14),
@@ -478,16 +546,19 @@ class CallStylePage extends StatelessWidget {
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration:
-                  BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(16)),
               child: Row(
                 children: [
-                  Icon(video.isEmpty ? CupertinoIcons.film : CupertinoIcons.film_fill,
-                      color: video.isEmpty ? secondaryColor(context) : accentColor(context)),
+                  Icon(
+                    video.isEmpty ? CupertinoIcons.film : CupertinoIcons.film_fill,
+                    color: video.isEmpty ? secondaryColor(context) : accentColor(context),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(video.isEmpty ? 'Sin video' : 'Video elegido',
-                        style: TextStyle(fontSize: 16, color: labelColor(context))),
+                    child: Text(
+                      video.isEmpty ? 'Sin video' : 'Video elegido',
+                      style: TextStyle(fontSize: 16, color: labelColor(context)),
+                    ),
                   ),
                 ],
               ),
@@ -516,9 +587,10 @@ class CallStylePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Usar el sonido del video',
-                          style: TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context))),
+                      Text(
+                        'Usar el sonido del video',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context)),
+                      ),
                       const SizedBox(height: 2),
                       Text('Suena la música del video en lugar del tono de llamada.', style: note),
                     ],
@@ -530,21 +602,27 @@ class CallStylePage extends StatelessWidget {
             const SizedBox(height: 34),
             Text('Tono de llamada propio', style: title),
             const SizedBox(height: 4),
-            Text('Una canción o audio guardado en el teléfono. Si eliges uno, suena en lugar del '
-                'tono del teléfono y del sonido del video.', style: note),
+            Text(
+              'Una canción o audio guardado en el teléfono. Si eliges uno, suena en lugar del '
+              'tono del teléfono y del sonido del video.',
+              style: note,
+            ),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration:
-                  BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(16)),
               child: Row(
                 children: [
-                  Icon(CupertinoIcons.music_note_2,
-                      color: tone.isEmpty ? secondaryColor(context) : accentColor(context)),
+                  Icon(
+                    CupertinoIcons.music_note_2,
+                    color: tone.isEmpty ? secondaryColor(context) : accentColor(context),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(tone.isEmpty ? 'Tono del teléfono' : 'Tono propio elegido',
-                        style: TextStyle(fontSize: 16, color: labelColor(context))),
+                    child: Text(
+                      tone.isEmpty ? 'Tono del teléfono' : 'Tono propio elegido',
+                      style: TextStyle(fontSize: 16, color: labelColor(context)),
+                    ),
                   ),
                 ],
               ),
@@ -568,10 +646,11 @@ class CallStylePage extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-                'También puedes enviar un video o un audio desde otra app: Compartir > NEXLIA.\n\n'
-                'El volumen de la música es el de multimedia, no el del timbre. '
-                'Con el teléfono en silencio o vibración no suena.',
-                style: note),
+              'También puedes enviar un video o un audio desde otra app: Compartir > NEXLIA.\n\n'
+              'El volumen de la música es el de multimedia, no el del timbre. '
+              'Con el teléfono en silencio o vibración no suena.',
+              style: note,
+            ),
           ],
         ),
       ),

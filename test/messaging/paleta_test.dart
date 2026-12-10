@@ -19,13 +19,17 @@ void main() {
     for (var a = 0; a < AppTheme.accents.length; a++) {
       testWidgets('tema ${b.name}, acento $a: textos y fondos sólidos', (t) async {
         late BuildContext ctx;
-        await t.pumpWidget(CupertinoApp(
-          theme: CupertinoThemeData(brightness: b, primaryColor: AppTheme.accents[a]),
-          home: Builder(builder: (c) {
-            ctx = c;
-            return const SizedBox();
-          }),
-        ));
+        await t.pumpWidget(
+          CupertinoApp(
+            theme: CupertinoThemeData(brightness: b, primaryColor: AppTheme.accents[a]),
+            home: Builder(
+              builder: (c) {
+                ctx = c;
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
         final bg = bgColor(ctx);
         void aa(Color fg, Color back, String what) =>
             expect(contrastRatio(fg, back), greaterThanOrEqualTo(4.5), reason: '$what: ${contrastRatio(fg, back)}');

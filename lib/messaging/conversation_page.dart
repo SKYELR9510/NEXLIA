@@ -15,10 +15,12 @@ CupertinoNavigationBar _bar(BuildContext context, String title) {
     border: Border(bottom: BorderSide(color: separatorColor(context), width: 0.6)),
     middle: Semantics(
       header: true,
-      child: Text(title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: labelColor(context))),
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: labelColor(context)),
+      ),
     ),
   );
 }
@@ -39,7 +41,9 @@ class _ChannelStrip extends StatelessWidget {
           children: [
             ChannelTag(channel),
             const SizedBox(width: 8),
-            Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: secondaryColor(context)))),
+            Expanded(
+              child: Text(text, style: TextStyle(fontSize: 12.5, color: secondaryColor(context))),
+            ),
           ],
         ),
       ),
@@ -104,7 +108,9 @@ class _Note extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: secondaryColor(context)),
             const SizedBox(width: 8),
-            Expanded(child: Text(text, style: TextStyle(fontSize: 13, height: 1.3, color: secondaryColor(context)))),
+            Expanded(
+              child: Text(text, style: TextStyle(fontSize: 13, height: 1.3, color: secondaryColor(context))),
+            ),
           ],
         ),
       ),
@@ -113,31 +119,31 @@ class _Note extends StatelessWidget {
 }
 
 String statusText(ChatMessageStatus s) => switch (s) {
-      ChatMessageStatus.pending => 'Pendiente',
-      ChatMessageStatus.sent => 'Enviado',
-      ChatMessageStatus.delivered => 'Entregado',
-      ChatMessageStatus.read => 'Leído',
-      ChatMessageStatus.failed => 'No enviado',
-    };
+  ChatMessageStatus.pending => 'Pendiente',
+  ChatMessageStatus.sent => 'Enviado',
+  ChatMessageStatus.delivered => 'Entregado',
+  ChatMessageStatus.read => 'Leído',
+  ChatMessageStatus.failed => 'No enviado',
+};
 
 IconData _statusIcon(ChatMessageStatus s) => switch (s) {
-      ChatMessageStatus.pending => CupertinoIcons.clock,
-      ChatMessageStatus.sent => CupertinoIcons.checkmark_alt,
-      ChatMessageStatus.delivered => CupertinoIcons.checkmark_alt_circle,
-      ChatMessageStatus.read => CupertinoIcons.checkmark_alt_circle_fill,
-      ChatMessageStatus.failed => CupertinoIcons.exclamationmark_circle_fill,
-    };
+  ChatMessageStatus.pending => CupertinoIcons.clock,
+  ChatMessageStatus.sent => CupertinoIcons.checkmark_alt,
+  ChatMessageStatus.delivered => CupertinoIcons.checkmark_alt_circle,
+  ChatMessageStatus.read => CupertinoIcons.checkmark_alt_circle_fill,
+  ChatMessageStatus.failed => CupertinoIcons.exclamationmark_circle_fill,
+};
 
 /// Pie de burbuja: hora y estado. Wrap para que no se desborde con texto grande.
 Widget _footer(String time, Color color, {IconData? icon, String? status}) => Wrap(
-      spacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(time, style: TextStyle(fontSize: 11, color: color)),
-        if (icon != null) Icon(icon, size: 13, color: color),
-        if (status != null) Text(status, style: TextStyle(fontSize: 11, color: color)),
-      ],
-    );
+  spacing: 4,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: [
+    Text(time, style: TextStyle(fontSize: 11, color: color)),
+    if (icon != null) Icon(icon, size: 13, color: color),
+    if (status != null) Text(status, style: TextStyle(fontSize: 11, color: color)),
+  ],
+);
 
 /// Conversación de NEXLIA Chat (Internet). Solo envía cuando el usuario toca "Enviar".
 class ChatConversationPage extends StatefulWidget {
@@ -187,18 +193,28 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
               children: [
                 const _ChannelStrip(MessageChannel.chat, 'Mensajes por Internet'),
                 if (conv?.isDemo ?? false)
-                  const _Note('Conversación de PRUEBA: los mensajes se quedan en este teléfono y no se envían a nadie.',
-                      icon: CupertinoIcons.lab_flask)
+                  const _Note(
+                    'Conversación de PRUEBA: los mensajes se quedan en este teléfono y no se envían a nadie.',
+                    icon: CupertinoIcons.lab_flask,
+                  )
                 else if (!widget.chat.isConfigured)
-                  const _Note('NEXLIA Chat aún no tiene servidor: lo que escribas queda pendiente en el teléfono.',
-                      icon: CupertinoIcons.cloud)
+                  const _Note(
+                    'NEXLIA Chat aún no tiene servidor: lo que escribas queda pendiente en el teléfono.',
+                    icon: CupertinoIcons.cloud,
+                  )
                 else if (widget.chat.connection == ChatConnection.offline)
-                  const _Note('Sin conexión. Los mensajes pendientes se reintentarán.', icon: CupertinoIcons.wifi_slash),
+                  const _Note(
+                    'Sin conexión. Los mensajes pendientes se reintentarán.',
+                    icon: CupertinoIcons.wifi_slash,
+                  ),
                 Expanded(
                   child: msgs.isEmpty
                       ? Center(
-                          child: Text('Escribe el primer mensaje',
-                              style: TextStyle(fontSize: 15, color: secondaryColor(context))))
+                          child: Text(
+                            'Escribe el primer mensaje',
+                            style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+                          ),
+                        )
                       : ListView(
                           reverse: true,
                           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -336,8 +352,13 @@ class _Composer extends StatelessWidget {
 
 /// Hilo SMS de solo lectura. Responder abre la app de SMS del sistema: NEXLIA no envía SMS.
 class SmsThreadPage extends StatefulWidget {
-  const SmsThreadPage(
-      {super.key, required this.sms, required this.threadId, required this.title, required this.address});
+  const SmsThreadPage({
+    super.key,
+    required this.sms,
+    required this.threadId,
+    required this.title,
+    required this.address,
+  });
   final SmsRepository sms;
   final String threadId;
   final String title;
@@ -367,7 +388,8 @@ class _SmsThreadPageState extends State<SmsThreadPage> {
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done) {
                     return Center(
-                        child: Semantics(label: 'Cargando SMS', child: const CupertinoActivityIndicator()));
+                      child: Semantics(label: 'Cargando SMS', child: const CupertinoActivityIndicator()),
+                    );
                   }
                   if (snap.hasError) {
                     return Center(
@@ -378,8 +400,10 @@ class _SmsThreadPageState extends State<SmsThreadPage> {
                           children: [
                             const InfoBlock(
                               label: 'No se pudieron leer los SMS de esta conversación.',
-                              child: Text('No se pudieron leer los SMS de esta conversación.',
-                                  textAlign: TextAlign.center),
+                              child: Text(
+                                'No se pudieron leer los SMS de esta conversación.',
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                             const SizedBox(height: 12),
                             ActionButton(text: 'Reintentar', color: smsSolid, onPressed: _retry),
@@ -391,8 +415,11 @@ class _SmsThreadPageState extends State<SmsThreadPage> {
                   final list = snap.data ?? const <SmsMessage>[];
                   if (list.isEmpty) {
                     return Center(
-                        child: Text('No hay SMS para mostrar',
-                            style: TextStyle(fontSize: 15, color: secondaryColor(context))));
+                      child: Text(
+                        'No hay SMS para mostrar',
+                        style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+                      ),
+                    );
                   }
                   return ListView(
                     reverse: true,
@@ -410,9 +437,11 @@ class _SmsThreadPageState extends State<SmsThreadPage> {
               ),
               child: Column(
                 children: [
-                  Text('Los SMS se envían desde la app de mensajes del teléfono.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12.5, color: secondaryColor(context))),
+                  Text(
+                    'Los SMS se envían desde la app de mensajes del teléfono.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12.5, color: secondaryColor(context)),
+                  ),
                   const SizedBox(height: 8),
                   ActionButton(
                     text: 'Responder en la app de SMS',

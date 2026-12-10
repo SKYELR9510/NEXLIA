@@ -101,8 +101,13 @@ class HttpChatApi implements ChatApi {
     return query == null || query.isEmpty ? u : u.replace(queryParameters: query);
   }
 
-  Future<Object?> _request(String method, String path,
-      {Map<String, String>? query, Object? body, Map<String, String> headers = const {}}) async {
+  Future<Object?> _request(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+    Map<String, String> headers = const {},
+  }) async {
     final t = await token();
     if (t == null || t.isEmpty) throw const ChatAuthError('Sin sesión de NEXLIA Chat');
     late HttpClientResponse res;
@@ -121,13 +126,15 @@ class HttpChatApi implements ChatApi {
       res = await req.close().timeout(timeout);
       final bytes = <int>[];
       // Un único plazo para toda la respuesta, incluso si llegan fragmentos lentos.
-      await res.fold<List<int>>(bytes, (buffer, chunk) {
-        if (buffer.length + chunk.length > maxResponseBytes) {
-          throw const ChatServerError(0, 'Respuesta del servidor demasiado grande');
-        }
-        buffer.addAll(chunk);
-        return buffer;
-      }).timeout(timeout);
+      await res
+          .fold<List<int>>(bytes, (buffer, chunk) {
+            if (buffer.length + chunk.length > maxResponseBytes) {
+              throw const ChatServerError(0, 'Respuesta del servidor demasiado grande');
+            }
+            buffer.addAll(chunk);
+            return buffer;
+          })
+          .timeout(timeout);
       try {
         text = utf8.decode(bytes);
       } on FormatException {
@@ -157,8 +164,10 @@ class HttpChatApi implements ChatApi {
   }
 
   ChatMessage _message(Map m, String conversationId) {
-    final status = ChatMessageStatus.values.firstWhere((x) => x.name == m['status'],
-        orElse: () => ChatMessageStatus.sent);
+    final status = ChatMessageStatus.values.firstWhere(
+      (x) => x.name == m['status'],
+      orElse: () => ChatMessageStatus.sent,
+    );
     return ChatMessage(
       clientId: (m['clientId'] ?? m['id'] ?? '').toString(),
       serverId: m['id']?.toString(),
@@ -184,27 +193,37 @@ class HttpChatApi implements ChatApi {
 
   @override
   Future<List<ChatMessage>> fetchMessages(String conversationId, {String? before, int limit = 50}) async {
-    final data = _object(await _request('GET', 'v1/conversations/${Uri.encodeComponent(conversationId)}/messages',
-        query: {'limit': '$limit', 'before': ?before}));
+    final data = _object(
+      await _request(
+        'GET',
+        'v1/conversations/${Uri.encodeComponent(conversationId)}/messages',
+        query: {'limit': '$limit', 'before': ?before},
+      ),
+    );
     final list = (data['messages'] as List?) ?? const [];
     return list.whereType<Map>().map((m) => _message(m, conversationId)).toList();
   }
 
   @override
   Future<ChatMessage> sendMessage(String conversationId, String clientId, String text) async {
-    final data = _object(await _request(
-      'POST',
-      'v1/conversations/${Uri.encodeComponent(conversationId)}/messages',
-      headers: {'Idempotency-Key': clientId},
-      body: {'clientId': clientId, 'text': text},
-    ));
+    final data = _object(
+      await _request(
+        'POST',
+        'v1/conversations/${Uri.encodeComponent(conversationId)}/messages',
+        headers: {'Idempotency-Key': clientId},
+        body: {'clientId': clientId, 'text': text},
+      ),
+    );
     return _message(_object(data['message']), conversationId);
   }
 
   @override
   Future<void> sendReceipt(String conversationId, String upToMessageId, String kind) async {
-    await _request('POST', 'v1/conversations/${Uri.encodeComponent(conversationId)}/receipts',
-        body: {'upToMessageId': upToMessageId, 'kind': kind});
+    await _request(
+      'POST',
+      'v1/conversations/${Uri.encodeComponent(conversationId)}/receipts',
+      body: {'upToMessageId': upToMessageId, 'kind': kind},
+    );
   }
 }
 

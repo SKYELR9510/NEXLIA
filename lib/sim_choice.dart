@@ -50,8 +50,7 @@ class SimPick {
 }
 
 /// Selector previo a la llamada. Devuelve null si se cancela.
-Future<SimPick?> showSimPicker(BuildContext context, List<SimInfo> sims,
-    {String number = '', bool stale = false}) {
+Future<SimPick?> showSimPicker(BuildContext context, List<SimInfo> sims, {String number = '', bool stale = false}) {
   return showCupertinoModalPopup<SimPick>(
     context: context,
     builder: (ctx) => _SimPickerSheet(sims: sims, number: number, stale: stale),
@@ -87,24 +86,28 @@ class _SimPickerSheetState extends State<_SimPickerSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('¿Con qué SIM llamas?',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w700, color: labelColor(context))),
+            Text(
+              '¿Con qué SIM llamas?',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: labelColor(context)),
+            ),
             if (widget.number.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(widget.number,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, color: secondaryColor(context))),
+                child: Text(
+                  widget.number,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+                ),
               ),
             if (widget.stale)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text('La SIM que tenías guardada ya no está disponible. Elige otra.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 14, color: CupertinoColors.systemOrange.resolveFrom(context))),
+                child: Text(
+                  'La SIM que tenías guardada ya no está disponible. Elige otra.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: CupertinoColors.systemOrange.resolveFrom(context)),
+                ),
               ),
             const SizedBox(height: 16),
             for (final s in widget.sims)
@@ -116,21 +119,22 @@ class _SimPickerSheetState extends State<_SimPickerSheet> {
                   child: Container(
                     height: 62,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                        color: fillColor(context), borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: fillColor(context), borderRadius: BorderRadius.circular(16)),
                     child: Row(
                       children: [
                         Container(
                           width: 34,
                           height: 34,
                           alignment: Alignment.center,
-                          decoration:
-                              BoxDecoration(shape: BoxShape.circle, gradient: brandGradient(context)),
-                          child: Text('${s.slot}',
-                              style: const TextStyle(
-                                  color: CupertinoColors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700)),
+                          decoration: BoxDecoration(shape: BoxShape.circle, gradient: brandGradient(context)),
+                          child: Text(
+                            '${s.slot}',
+                            style: const TextStyle(
+                              color: CupertinoColors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -138,16 +142,14 @@ class _SimPickerSheetState extends State<_SimPickerSheet> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w600,
-                                      color: labelColor(context))),
+                              Text(
+                                s.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: labelColor(context)),
+                              ),
                               if (s.number.isNotEmpty)
-                                Text(s.number,
-                                    style: TextStyle(fontSize: 13, color: secondaryColor(context))),
+                                Text(s.number, style: TextStyle(fontSize: 13, color: secondaryColor(context))),
                             ],
                           ),
                         ),
@@ -162,17 +164,13 @@ class _SimPickerSheetState extends State<_SimPickerSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('Usar siempre esta SIM',
-                        style: TextStyle(fontSize: 15, color: labelColor(context))),
+                    child: Text('Usar siempre esta SIM', style: TextStyle(fontSize: 15, color: labelColor(context))),
                   ),
                   CupertinoSwitch(value: remember, onChanged: (v) => setState(() => remember = v)),
                 ],
               ),
             ),
-            CupertinoButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
-            ),
+            CupertinoButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
           ],
         ),
       ),
@@ -223,7 +221,8 @@ class _SimSettingsPageState extends State<SimSettingsPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: separatorColor(context), width: 0.6))),
+          border: Border(bottom: BorderSide(color: separatorColor(context), width: 0.6)),
+        ),
         child: Row(
           children: [
             Expanded(
@@ -262,35 +261,39 @@ class _SimSettingsPageState extends State<SimSettingsPage> {
                 children: [
                   if (sims.length < 2)
                     Text(
-                        'Este teléfono tiene una sola SIM activa: las llamadas salen por ella '
-                        'sin preguntar.',
-                        style: TextStyle(fontSize: 15, color: secondaryColor(context)))
+                      'Este teléfono tiene una sola SIM activa: las llamadas salen por ella '
+                      'sin preguntar.',
+                      style: TextStyle(fontSize: 15, color: secondaryColor(context)),
+                    )
                   else ...[
                     Container(
-                      decoration: BoxDecoration(
-                          color: cardColor(context), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: cardColor(context), borderRadius: BorderRadius.circular(14)),
                       child: Column(
                         children: [
-                          _option('Preguntar siempre', 'Elige la SIM antes de cada llamada', simAsk,
-                              pref == simAsk || !valid),
+                          _option(
+                            'Preguntar siempre',
+                            'Elige la SIM antes de cada llamada',
+                            simAsk,
+                            pref == simAsk || !valid,
+                          ),
                           for (final s in sims)
-                            _option(s.label, s.number.isEmpty ? 'SIM ${s.slot}' : s.number, s.key,
-                                pref == s.key),
+                            _option(s.label, s.number.isEmpty ? 'SIM ${s.slot}' : s.number, s.key, pref == s.key),
                         ],
                       ),
                     ),
                     const SizedBox(height: 10),
                     Text(
-                        'Se aplica a las llamadas que haces desde NEXLIA. Si la SIM elegida '
-                        'deja de estar disponible, NEXLIA vuelve a preguntar.',
-                        style: TextStyle(fontSize: 13, color: secondaryColor(context))),
+                      'Se aplica a las llamadas que haces desde NEXLIA. Si la SIM elegida '
+                      'deja de estar disponible, NEXLIA vuelve a preguntar.',
+                      style: TextStyle(fontSize: 13, color: secondaryColor(context)),
+                    ),
                     if (!valid)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text('La SIM que tenías guardada ya no está disponible.',
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: CupertinoColors.systemOrange.resolveFrom(context))),
+                        child: Text(
+                          'La SIM que tenías guardada ya no está disponible.',
+                          style: TextStyle(fontSize: 13, color: CupertinoColors.systemOrange.resolveFrom(context)),
+                        ),
                       ),
                   ],
                 ],

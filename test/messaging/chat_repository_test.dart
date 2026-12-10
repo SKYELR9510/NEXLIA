@@ -10,12 +10,8 @@ import 'fakes.dart';
 
 void main() {
   var ids = 0;
-  ChatRepository repo(ChatApi api, MemoryStore store) => ChatRepository(
-        store: store,
-        api: api,
-        now: () => DateTime.utc(2026, 5, 1, 10, 0, ids),
-        newId: () => 'c${++ids}',
-      );
+  ChatRepository repo(ChatApi api, MemoryStore store) =>
+      ChatRepository(store: store, api: api, now: () => DateTime.utc(2026, 5, 1, 10, 0, ids), newId: () => 'c${++ids}');
 
   ChatConversation conv(String id, {bool demo = false}) =>
       ChatConversation(id: id, peer: ChatUser('u-$id', 'Persona $id'), updatedAt: DateTime.utc(2026), isDemo: demo);
@@ -64,8 +60,7 @@ void main() {
   });
 
   test('error de red: sigue pendiente, cuenta el intento y no adelanta los siguientes', () async {
-    final api = FakeChatApi()
-      ..sendResults.addAll([const ChatNetworkError('x'), const ChatNetworkError('x')]);
+    final api = FakeChatApi()..sendResults.addAll([const ChatNetworkError('x'), const ChatNetworkError('x')]);
     final r = await withConversation(api, MemoryStore());
     final a = await r.send('k1', 'uno');
     final b = await r.send('k1', 'dos');
@@ -127,7 +122,8 @@ void main() {
   test('abrir la conversación pone no leídos a cero y envía recibo solo con servidor', () async {
     final api = FakeChatApi();
     final store = MemoryStore();
-    store.data[ChatRepository.storeKey] = '{"version":1,"conversations":[{"id":"k1","peer":{"id":"u","displayName":"P"},'
+    store.data[ChatRepository.storeKey] =
+        '{"version":1,"conversations":[{"id":"k1","peer":{"id":"u","displayName":"P"},'
         '"updatedAt":"2026-01-01T00:00:00.000Z","unreadCount":2,"isDemo":false}],"messages":{"k1":['
         '{"clientId":"r1","serverId":"s9","conversationId":"k1","fromMe":false,"text":"hola",'
         '"createdAt":"2026-01-01T00:00:00.000Z","status":"read","attempts":0,"isDemo":false}]}}';
@@ -137,7 +133,6 @@ void main() {
     expect(r.conversation('k1')!.unreadCount, 0);
     expect(api.receipts, ['k1:s9:read']);
   });
-
 
   test('recarga con JSON corrupto conserva conversaciones y mensajes existentes', () async {
     final store = MemoryStore();
@@ -149,7 +144,6 @@ void main() {
     expect(r.conversation('k1'), isNotNull);
     expect(r.messagesOf('k1').single.text, 'mensaje conservado');
   });
-
 
   test('las escrituras se serializan incluso con almacenamiento lento', () async {
     final store = _SlowStore();
@@ -169,11 +163,11 @@ void main() {
     expect(restored.messagesOf('k1').map((m) => m.text).toList(), ['primero', 'segundo']);
   });
 
-
   test('recibo fallido se conserva y reintenta después de reiniciar', () async {
     final api = FakeChatApi()..receiptFailures = 1;
     final store = MemoryStore();
-    store.data[ChatRepository.storeKey] = '{"version":1,"conversations":[{"id":"k1","peer":{"id":"u","displayName":"P"},'
+    store.data[ChatRepository.storeKey] =
+        '{"version":1,"conversations":[{"id":"k1","peer":{"id":"u","displayName":"P"},'
         '"updatedAt":"2026-01-01T00:00:00.000Z","unreadCount":1,"isDemo":false}],"messages":{"k1":['
         '{"clientId":"r1","serverId":"s9","conversationId":"k1","fromMe":false,"text":"hola",'
         '"createdAt":"2026-01-01T00:00:00.000Z","status":"read","attempts":0,"isDemo":false}]}}';
@@ -189,7 +183,6 @@ void main() {
     expect(api.receipts, ['k1:s9:read']);
     expect(restarted.pendingReceiptCount, 0);
   });
-
 
   test('una carga antigua no pisa un mensaje creado durante la lectura', () async {
     final store = _DelayedReadStore();

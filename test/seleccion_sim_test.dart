@@ -40,8 +40,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }
 
-  testWidgets('con SELECT_PHONE_ACCOUNT se muestra el selector y se envía la SIM elegida',
-      (tester) async {
+  testWidgets('con SELECT_PHONE_ACCOUNT se muestra el selector y se envía la SIM elegida', (tester) async {
     await pumpCall(tester, {
       'type': 'call',
       'state': 'selectAccount',
@@ -71,8 +70,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('llamada normal (una SIM): sin selector y con los controles de siempre',
-      (tester) async {
+  testWidgets('llamada normal (una SIM): sin selector y con los controles de siempre', (tester) async {
     await pumpCall(tester, {
       'type': 'call',
       'state': 'dialing',
@@ -89,12 +87,7 @@ void main() {
   });
 
   testWidgets('llamada en curso con doble SIM muestra la etiqueta de la SIM', (tester) async {
-    await pumpCall(tester, {
-      'type': 'call',
-      'state': 'dialing',
-      'number': '981323499',
-      'sim': 'Movistar',
-    });
+    await pumpCall(tester, {'type': 'call', 'state': 'dialing', 'number': '981323499', 'sim': 'Movistar'});
     expect(find.text('Movistar'), findsOneWidget);
     await unmount(tester);
   });
