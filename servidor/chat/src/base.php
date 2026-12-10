@@ -77,11 +77,11 @@ function responder(int $estado, ?array $cuerpo = null): void
     }
 }
 
-/** Cuerpo JSON de la petición (máximo 16 KB). */
+/** Cuerpo JSON de la petición (máximo 64 KB: cabe un mensaje de 4000 emojis escapados). */
 function cuerpo_json(): array
 {
-    $crudo = (string)file_get_contents('php://input', false, null, 0, 16385);
-    if (strlen($crudo) > 16384) {
+    $crudo = (string)file_get_contents('php://input', false, null, 0, 65537);
+    if (strlen($crudo) > 65536) {
         throw new ErrorApi(400, 'body_too_large');
     }
     $d = json_decode($crudo, true);
