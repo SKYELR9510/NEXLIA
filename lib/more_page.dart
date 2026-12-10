@@ -11,10 +11,6 @@ import 'native.dart';
 import 'sim_choice.dart';
 import 'spam_page.dart';
 
-void _push(BuildContext context, Widget page) {
-  Navigator.of(context, rootNavigator: true).push(CupertinoPageRoute<void>(builder: (_) => page));
-}
-
 /// Pestaña "Más": configuración.
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -39,7 +35,7 @@ class MorePage extends StatelessWidget {
           Brand.warning,
           'Apariencia',
           modeName,
-          () => _push(context, const AppearancePage()),
+          () => pushPage(context, const AppearancePage()),
         ),
         _row(
           context,
@@ -47,7 +43,7 @@ class MorePage extends StatelessWidget {
           Brand.blueSystem,
           'Pantalla de llamada',
           'Fondo propio y video al recibir llamadas',
-          () => _push(context, const CallStylePage()),
+          () => pushPage(context, const CallStylePage()),
         ),
         _row(
           context,
@@ -55,7 +51,7 @@ class MorePage extends StatelessWidget {
           Brand.cyanDeep,
           'SIM para llamar',
           _simSubtitle(),
-          () => _push(context, const SimSettingsPage()),
+          () => pushPage(context, const SimSettingsPage()),
         ),
         _row(
           context,
@@ -63,7 +59,7 @@ class MorePage extends StatelessWidget {
           Brand.electric,
           'Buzón de voz',
           'Llamar al buzón de tu operador',
-          () => _push(context, const VoicemailPage(asTab: false)),
+          () => pushPage(context, const VoicemailPage(asTab: false)),
         ),
         _row(
           context,
@@ -71,7 +67,7 @@ class MorePage extends StatelessWidget {
           Brand.teal,
           'Mensajes',
           'NEXLIA Chat, SMS y conversaciones de prueba',
-          () => _push(context, MessagingSettingsPage(chat: Messaging.chat, sms: Messaging.sms)),
+          () => pushPage(context, MessagingSettingsPage(chat: Messaging.chat, sms: Messaging.sms)),
         ),
         _row(
           context,
@@ -79,7 +75,7 @@ class MorePage extends StatelessWidget {
           Brand.blue700,
           'Bloqueo de llamadas',
           'Spam, desconocidos y números bloqueados',
-          () => _push(context, const SpamPage()),
+          () => pushPage(context, const SpamPage()),
         ),
         _row(
           context,

@@ -6,11 +6,7 @@ import 'common.dart';
 import 'native.dart';
 
 void openDetail(BuildContext context, {Contact? contact, String number = ''}) {
-  Navigator.of(context, rootNavigator: true).push(
-    CupertinoPageRoute<void>(
-      builder: (_) => ContactDetail(contact: contact, number: number),
-    ),
-  );
+  pushPage(context, ContactDetail(contact: contact, number: number));
 }
 
 void openContact(BuildContext context, Contact c) => openDetail(context, contact: c);
