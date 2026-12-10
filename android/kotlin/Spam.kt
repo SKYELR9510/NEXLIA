@@ -161,9 +161,12 @@ object SpamEngine {
 
     private fun enc(v: String) = URLEncoder.encode(v, "UTF-8")
 
-    private fun http(url: String, post: String?, timeout: Int): String {
+    /** La clave viaja en la cabecera, no en la URL, para que no quede en los registros del servidor. */
+    private fun http(url: String, key: String, post: String?, timeout: Int): String {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
+            c.instanceFollowRedirects = false // una redirección reenviaría la clave a otra dirección
+            c.setRequestProperty("X-Api-Key", key)
             c.connectTimeout = timeout
             c.readTimeout = timeout
             if (post != null) {
@@ -184,8 +187,8 @@ object SpamEngine {
         val url = s.optString("serverUrl", "").trim()
         if (url.isEmpty()) return null
         return try {
-            val q = "accion=consultar&numero=${enc(nat)}&clave=${enc(s.optString("apiKey", ""))}"
-            JSONObject(http(url + (if (url.contains("?")) "&" else "?") + q, null, 1800))
+            val q = "accion=consultar&numero=${enc(nat)}"
+            JSONObject(http(url + (if (url.contains("?")) "&" else "?") + q, s.optString("apiKey", ""), null, 1800))
         } catch (e: Exception) { null }
     }
 
@@ -195,8 +198,8 @@ object SpamEngine {
         if (url.isEmpty()) return false
         return try {
             val body = "accion=reportar&numero=${enc(national(raw))}&etiqueta=${enc(label)}" +
-                "&dispositivo=${enc(SpamStore.deviceId(ctx))}&clave=${enc(s.optString("apiKey", ""))}"
-            JSONObject(http(url, body, 6000)).optBoolean("ok", false)
+                "&dispositivo=${enc(SpamStore.deviceId(ctx))}"
+            JSONObject(http(url, s.optString("apiKey", ""), body, 6000)).optBoolean("ok", false)
         } catch (e: Exception) { false }
     }
 
@@ -205,8 +208,8 @@ object SpamEngine {
         val url = s.optString("serverUrl", "").trim()
         if (url.isEmpty()) return "Falta la dirección del servidor"
         return try {
-            val q = "accion=estado&clave=${enc(s.optString("apiKey", ""))}"
-            val r = JSONObject(http(url + (if (url.contains("?")) "&" else "?") + q, null, 6000))
+            val q = "accion=estado"
+            val r = JSONObject(http(url + (if (url.contains("?")) "&" else "?") + q, s.optString("apiKey", ""), null, 6000))
             if (r.optBoolean("ok", false)) "Conectado · ${r.optInt("numeros", 0)} números en la base"
             else "El servidor respondió: ${r.optString("error", "error")}"
         } catch (e: Exception) { "Sin conexión: ${e.message}" }
