@@ -162,10 +162,17 @@ class _ChatConversationPageState extends State<ChatConversationPage> {
   void initState() {
     super.initState();
     widget.chat.markRead(widget.conversationId);
+    widget.chat.addListener(_readNew);
+  }
+
+  /// Lo que llega con la conversación a la vista queda leído.
+  void _readNew() {
+    if (ModalRoute.of(context)?.isCurrent ?? false) widget.chat.markRead(widget.conversationId);
   }
 
   @override
   void dispose() {
+    widget.chat.removeListener(_readNew);
     text.dispose();
     super.dispose();
   }
