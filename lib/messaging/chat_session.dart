@@ -123,7 +123,7 @@ class ChatSession extends ChangeNotifier {
     (_, 'invalid_phone') => 'Revisa el número: incluye el código del país, por ejemplo +51.',
     (_, 'invalid_code') || (_, 'invalid_code_format') => 'Código incorrecto o caducado.',
     (429, _) => 'Demasiados intentos. Espera unos minutos.',
-    (503, _) => 'El servidor todavía no puede enviar códigos por SMS.',
+    (503, _) => 'El servidor no puede dar un código a este número.',
     (403, 'account_disabled') => 'Esta cuenta está desactivada.',
     _ => 'No se pudo completar. Inténtalo de nuevo.',
   };

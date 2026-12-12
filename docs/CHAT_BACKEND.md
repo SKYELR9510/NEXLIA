@@ -184,3 +184,19 @@ Requisitos: PHP 8.0 o superior con `pdo_mysql` y `mbstring`, MySQL 5.7+ o MariaD
 Sin proveedor de SMS (`'sms' => 'ninguno'`), pedir un código responde `503 sms_unavailable`: nadie puede iniciar sesión todavía. El modo `archivo` solo funciona en las pruebas automáticas.
 
 Pruebas: `php servidor/chat/tests/api_test.php` (borra y crea la base `nexlia_chat_test`).
+
+## 13. Probar sin proveedor de SMS
+
+En `config.php`:
+
+```php
+'sms' => 'prueba',
+'numeros_prueba' => [
+    '+51987654321' => '482915',
+    '+51912345678' => '730164',
+],
+```
+
+Solo entran esos números, cada uno con su código. No se envía ningún SMS. Se rechazan códigos como `111111` o `123456`. Es para probar entre pocas personas de confianza: para abrir NEXLIA Chat al público hace falta un proveedor de SMS.
+
+Para que la app se conecte, crear en GitHub la variable del repositorio `NEXLIA_CHAT_URL` (Settings → Secrets and variables → Actions → Variables) con la dirección `https://…` y volver a publicar. Sin esa variable la app se compila sin servidor.

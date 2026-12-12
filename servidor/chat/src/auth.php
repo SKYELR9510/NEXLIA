@@ -17,7 +17,7 @@ function pedir_codigo(PDO $pdo, array $cfg): void
     $d = cuerpo_json();
     $telefono = exigir($d['phone'] ?? null, PATRON_TELEFONO, 'invalid_phone');
     $motivo = exigir($d['purpose'] ?? null, '/^(login|change_phone)$/D', 'invalid_purpose');
-    if (!sms_disponible($cfg)) {
+    if (!sms_disponible($cfg, $telefono)) {
         throw new ErrorApi(503, 'sms_unavailable');
     }
     $ip = huella_ip($cfg);
@@ -31,7 +31,7 @@ function pedir_codigo(PDO $pdo, array $cfg): void
     limitar($pdo, 'otp:ip:' . substr(bin2hex($ip), 0, 40), 10, 3600);
     $quedan = limitar($pdo, "otp:phone:$telefono", 3, 900);
 
-    $codigo = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $codigo = codigo_nuevo($cfg, $telefono);
     $id = ulid();
     sql($pdo, 'INSERT INTO chat_otp_challenges (public_id, phone_e164, purpose, code_hash, ip_hash, expires_at)
         VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3) + INTERVAL ' . OTP_VIGENCIA . ' SECOND)',

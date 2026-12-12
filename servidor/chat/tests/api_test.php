@@ -278,6 +278,24 @@ escribir_config(['sms' => 'ninguno']);
 sin_limites();
 [$s, $r] = api('POST', '/v1/auth/otp/request', ['phone' => A, 'purpose' => 'login']);
 ok($s === 503 && $r['error'] === 'sms_unavailable', 'sin proveedor de SMS responde 503, no finge el envío', [$s, $r]);
+// --- modo de prueba sin SMS ---
+escribir_config(['sms' => 'prueba', 'numeros_prueba' => ['+51933000001' => '482915', '+51933000002' => '111111', '+51933000003' => '123456']]);
+sin_limites();
+$antesSms = (string)@file_get_contents($smsFile);
+[$s, $r] = api('POST', '/v1/auth/otp/request', ['phone' => '+51933000001', 'purpose' => 'login']);
+[$s2, $r2] = api('POST', '/v1/auth/otp/verify', ['challengeId' => $r['challengeId'] ?? '', 'code' => '482915', 'device' => $equipo]);
+ok($s === 202 && $s2 === 200 && $r2['user']['phone'] === '+51933000001', 'modo prueba: un número autorizado entra con su código', [$s, $s2]);
+ok((string)@file_get_contents($smsFile) === $antesSms, 'modo prueba: no se envía nada');
+sin_limites();
+[, $r] = api('POST', '/v1/auth/otp/request', ['phone' => '+51933000001', 'purpose' => 'login']);
+[$s] = api('POST', '/v1/auth/otp/verify', ['challengeId' => $r['challengeId'] ?? '', 'code' => '482916', 'device' => $equipo]);
+ok($s === 401, 'modo prueba: un código equivocado no entra', $s);
+[$s1] = api('POST', '/v1/auth/otp/request', ['phone' => '+51933000009', 'purpose' => 'login']);
+ok($s1 === 503, 'modo prueba: un número no autorizado no puede entrar', $s1);
+[$s2] = api('POST', '/v1/auth/otp/request', ['phone' => '+51933000002', 'purpose' => 'login']);
+[$s3] = api('POST', '/v1/auth/otp/request', ['phone' => '+51933000003', 'purpose' => 'login']);
+ok($s2 === 503 && $s3 === 503, 'modo prueba: rechaza códigos fáciles (111111, 123456)', [$s2, $s3]);
+
 escribir_config(['otp_pepper' => 'corto']);
 [$s, $r] = api('GET', '/v1/me');
 ok($s === 500 && $r === ['error' => 'internal'], 'configuración insegura: 500 sin detalles', [$s, $r]);

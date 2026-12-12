@@ -82,8 +82,8 @@ class _SignInPageState extends State<SignInPage> {
             const SizedBox(height: 8),
             Text(
               asking
-                  ? 'Te enviaremos un código por SMS para comprobar que es tuyo.'
-                  : 'Enviamos 6 cifras a ${normalizePhone(_phone.text)}. Caduca en 5 minutos.',
+                  ? 'Después te pediremos un código de 6 cifras para comprobar que es tuyo.'
+                  : 'Código de 6 cifras para ${normalizePhone(_phone.text)}. Caduca en 5 minutos.',
               style: TextStyle(fontSize: 15, height: 1.3, color: secondaryColor(context)),
             ),
             const SizedBox(height: 16),

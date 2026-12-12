@@ -13,8 +13,13 @@ return [
     'otp_pepper' => 'CAMBIAR',
     'ip_pepper'  => 'CAMBIAR',
 
-    // Envío del código por SMS. 'ninguno' hasta contratar un proveedor: el inicio de sesión responde 503.
+    // Cómo se entrega el código de acceso:
+    //   'ninguno'  nadie puede entrar (el inicio de sesión responde 503).
+    //   'prueba'   sin SMS: solo entran los números de 'numeros_prueba', cada uno con su código fijo.
     'sms' => 'ninguno',
+    'numeros_prueba' => [
+        // '+51987654321' => '482915',   // un código distinto por persona, difícil de adivinar
+    ],
 
     // true solo si hay un proxy delante (Cloudflare, balanceador) que fija X-Forwarded-For y -Proto.
     'proxy_confiable' => false,
