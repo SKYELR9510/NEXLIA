@@ -6,19 +6,25 @@ import '../common.dart';
 import '../native.dart';
 import 'a11y.dart';
 import 'chat_repository.dart';
+import 'chat_session.dart';
 import 'conversation_page.dart';
 import 'inbox.dart';
 import 'models.dart';
+import 'new_chat_page.dart';
 import 'palette.dart';
+import 'sign_in_page.dart';
 import 'sms_repository.dart';
 
 /// Pestaña "Mensajes": bandeja unificada de NEXLIA Chat y SMS.
 /// Los canales se muestran juntos pero cada fila conserva su canal.
 class MessagesPage extends StatefulWidget {
-  const MessagesPage({super.key, required this.chat, required this.sms, this.nameFor});
+  const MessagesPage({super.key, required this.chat, required this.sms, this.nameFor, this.session});
 
   final ChatRepository chat;
   final SmsRepository sms;
+
+  /// Sesión de NEXLIA Chat. Sin servidor configurado no se ofrece entrar ni abrir chats.
+  final ChatSession? session;
 
   /// Nombre para mostrar de un número (agenda). Por defecto, el propio número.
   final String Function(String address)? nameFor;
@@ -71,7 +77,7 @@ class _MessagesPageState extends State<MessagesPage> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([widget.chat, widget.sms]),
+      animation: Listenable.merge([widget.chat, widget.sms, ?widget.session]),
       builder: (context, _) => _content(context),
     );
   }
@@ -84,6 +90,8 @@ class _MessagesPageState extends State<MessagesPage> {
     final showSms = filter != InboxFilter.chat;
     final smsBlocked = sms.loaded && !sms.canRead;
     final unread = unreadTotal(all);
+    final session = widget.session;
+    final hasServer = session?.isAvailable ?? false;
 
     return FocusTraversalGroup(
       child: ListView(
@@ -118,7 +126,22 @@ class _MessagesPageState extends State<MessagesPage> {
               ],
             ),
           ),
-          if (showChat && widget.chat.loaded && widget.chat.connection != ChatConnection.online)
+          if (showChat && hasServer)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: ActionButton(
+                text: session!.isSignedIn ? 'Nuevo chat' : 'Iniciar sesión en NEXLIA Chat',
+                color: chatSolid(context),
+                onPressed: () => pushPage(
+                  context,
+                  session.isSignedIn ? NewChatPage(chat: widget.chat) : SignInPage(session: session),
+                ),
+              ),
+            ),
+          if (showChat &&
+              widget.chat.loaded &&
+              widget.chat.connection != ChatConnection.online &&
+              (!hasServer || session!.isSignedIn))
             _ChatStatusBanner(connection: widget.chat.connection, hasDemo: widget.chat.hasDemo),
           if (showSms && sms.loaded && sms.canRead && sms.error != null) _SmsErrorBanner(onRetry: sms.load),
           if (showSms && smsBlocked)

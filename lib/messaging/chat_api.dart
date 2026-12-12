@@ -48,6 +48,31 @@ abstract class ChatApi {
   Future<void> sendReceipt(String conversationId, String upToMessageId, String kind);
 }
 
+/// Cambios devueltos por `/v1/sync`.
+class ChatChanges {
+  const ChatChanges({
+    required this.cursor,
+    this.conversations = const [],
+    this.messages = const [],
+    this.receipts = const [],
+  });
+  final String cursor;
+  final List<ChatConversation> conversations;
+  final List<ChatMessage> messages;
+  final List<({String conversationId, String userId, String kind, String upToMessageId})> receipts;
+}
+
+/// Operaciones que necesitan un servidor real: abrir un chat por número y recibir cambios.
+abstract class ChatSyncApi implements ChatApi {
+  Future<ChatConversation> openConversation(String peerPhone);
+
+  /// Sin [since] devuelve solo el punto de partida. [wait]: segundos que el servidor puede esperar.
+  Future<ChatChanges> sync({String? since, int wait = 0});
+
+  /// Id de la cuenta propia (para distinguir quién envió un recibo).
+  String get ownUserId;
+}
+
 /// Sin servidor: cada operación lo dice. No simula respuestas.
 class UnconfiguredChatApi implements ChatApi {
   const UnconfiguredChatApi();
@@ -70,7 +95,7 @@ class UnconfiguredChatApi implements ChatApi {
 typedef TokenProvider = Future<String?> Function();
 
 /// Cliente HTTP del contrato v1 con `dart:io` (sin dependencias nuevas).
-class HttpChatApi implements ChatApi {
+class HttpChatApi implements ChatSyncApi {
   HttpChatApi({
     required this.baseUrl,
     required this.token,
@@ -111,6 +136,7 @@ class HttpChatApi implements ChatApi {
     Map<String, String>? query,
     Object? body,
     Map<String, String> headers = const {},
+    Duration extraWait = Duration.zero,
   }) async {
     final t = await token();
     if (t == null || t.isEmpty) throw const ChatAuthError('Sin sesión de NEXLIA Chat');
@@ -127,7 +153,7 @@ class HttpChatApi implements ChatApi {
         req.headers.contentType = ContentType.json;
         req.write(jsonEncode(body));
       }
-      res = await req.close().timeout(timeout);
+      res = await req.close().timeout(timeout + extraWait);
       final bytes = <int>[];
       // Un único plazo para toda la respuesta, incluso si llegan fragmentos lentos.
       await res
@@ -176,7 +202,7 @@ class HttpChatApi implements ChatApi {
       clientId: (m['clientId'] ?? m['id'] ?? '').toString(),
       serverId: m['id']?.toString(),
       conversationId: conversationId,
-      fromMe: m['senderId']?.toString() == (currentUserId?.call() ?? myUserId),
+      fromMe: m['senderId']?.toString() == ownUserId,
       text: (m['text'] ?? '').toString(),
       createdAt: DateTime.tryParse((m['createdAt'] ?? '').toString())?.toUtc() ?? DateTime.now().toUtc(),
       status: status == ChatMessageStatus.pending ? ChatMessageStatus.sent : status,
@@ -186,6 +212,44 @@ class HttpChatApi implements ChatApi {
   Map _object(Object? data) {
     if (data is Map) return data;
     throw const ChatServerError(200, 'Respuesta no válida del servidor');
+  }
+
+  @override
+  String get ownUserId => currentUserId?.call() ?? myUserId;
+
+  @override
+  Future<ChatConversation> openConversation(String peerPhone) async {
+    final data = _object(await _request('POST', 'v1/conversations', body: {'peerPhone': peerPhone}));
+    return ChatConversation.fromJson(data);
+  }
+
+  @override
+  Future<ChatChanges> sync({String? since, int wait = 0}) async {
+    final data = _object(
+      await _request(
+        'GET',
+        'v1/sync',
+        query: {'since': ?since, if (wait > 0) 'wait': '$wait'},
+        extraWait: Duration(seconds: wait),
+      ),
+    );
+    final cursor = data['cursor'];
+    if (cursor is! String) throw const ChatServerError(200, 'Respuesta no válida del servidor');
+    List<Map> list(String key) => ((data[key] as List?) ?? const []).whereType<Map>().toList();
+    return ChatChanges(
+      cursor: cursor,
+      conversations: list('conversations').map(ChatConversation.fromJson).toList(),
+      messages: list('messages').map((m) => _message(m, (m['conversationId'] ?? '').toString())).toList(),
+      receipts: [
+        for (final r in list('receipts'))
+          (
+            conversationId: (r['conversationId'] ?? '').toString(),
+            userId: (r['userId'] ?? '').toString(),
+            kind: (r['kind'] ?? '').toString(),
+            upToMessageId: (r['upToMessageId'] ?? '').toString(),
+          ),
+      ],
+    );
   }
 
   @override

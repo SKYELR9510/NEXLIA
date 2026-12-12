@@ -98,6 +98,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   Future<void> init() async {
+    Messaging.syncer.start();
     await Native.requestPermissions();
     await AppData.i.reload();
     onEvent(await Native.getCallState());
@@ -144,7 +145,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Solo se reciben mensajes con la app a la vista.
+    if (state == AppLifecycleState.paused) Messaging.syncer.stop();
     if (state == AppLifecycleState.resumed) {
+      Messaging.syncer.start();
       AppData.i.reload();
       // Solo relee si ya había permiso; nunca pide permisos al volver a la app.
       if (Messaging.sms.loaded) Messaging.sms.load();
@@ -205,6 +209,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                         const ContactsPage(),
                         const RecentsPage(),
                         MessagesPage(
+                          session: Messaging.session,
                           chat: Messaging.chat,
                           sms: Messaging.sms,
                           nameFor: (a) => AppData.i.contactFor(a)?.name ?? a,

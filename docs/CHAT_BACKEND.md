@@ -1,6 +1,6 @@
 # NEXLIA Chat: arquitectura del backend
 
-**Estado:** API implementada en `servidor/chat/` (inicio de sesión, sesiones, perfil, dispositivos, mensajería, sincronización y bloqueos). **No hay servidor desplegado**, la app ya tiene inicio de sesión. Faltan el proveedor de SMS, abrir conversaciones y sincronizar desde la app, las notificaciones push y los reportes (§11).
+**Estado:** API implementada en `servidor/chat/` (inicio de sesión, sesiones, perfil, dispositivos, mensajería, sincronización y bloqueos). **No hay servidor desplegado**, la app ya inicia sesión, abre chats por número y sincroniza mientras está abierta. Faltan el proveedor de SMS, las notificaciones push y los reportes (§11).
 
 Este documento define qué hay que construir para que NEXLIA Chat funcione de verdad, y con qué reglas. Las piezas que ya existen y están probadas:
 
@@ -163,7 +163,7 @@ Es una fase propia. Hasta entonces, la app muestra "No disponible todavía".
 1. **Requisitos externos.** Decidir el proveedor de OTP (costo por SMS en Perú) y el dominio con TLS.
 2. ✅ **API base (hecha):** enrutador, configuración por entorno, migraciones 001 y 002, `/v1/auth/*` y `/v1/me`. Pruebas de integración en CI contra MySQL, con el proveedor de OTP simulado **solo en pruebas**.
 3. ✅ **Mensajería (hecha):** conversaciones, mensajes, recibos y `/v1/sync`. Pruebas de autorización (no miembro, bloqueado) e idempotencia.
-4. **App:**
+4. ✅ **App (hecha):**
    - pantalla de inicio de sesión con OTP;
    - tokens en Keystore;
    - `TokenProvider` real;
