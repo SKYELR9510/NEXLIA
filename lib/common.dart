@@ -187,6 +187,50 @@ Future<List<String>?> askText(
   return ctrls.map((c) => c.text.trim()).toList();
 }
 
+/// Resultado de [saveContact].
+enum ContactSaveResult { saved, openedEditor, failed }
+
+/// Guarda un contacto nuevo y nunca falla en silencio:
+/// 1. lo guarda directamente (en la cuenta de contactos que use el teléfono);
+/// 2. si falta el permiso, lo pide una vez y vuelve a intentarlo;
+/// 3. si el teléfono no deja guardarlo, abre el editor de contactos del sistema
+///    con el nombre y el número ya escritos, y lo explica.
+Future<ContactSaveResult> saveContact(BuildContext context, String name, String number,
+    {Future<String> Function(String, String)? add,
+    Future<bool> Function()? askPermission,
+    Future<bool> Function(String, String)? openEditor}) async {
+  add ??= Native.addContact;
+  askPermission ??= Native.requestPermissions;
+  openEditor ??= Native.openContactEditor;
+  final n = name.trim(), p = number.trim();
+  if (n.isEmpty || p.isEmpty) return ContactSaveResult.failed;
+  var r = await add(n, p);
+  if (r == 'permission') {
+    await askPermission();
+    r = await add(n, p);
+  }
+  if (r == 'ok') {
+    await AppData.i.reload();
+    return ContactSaveResult.saved;
+  }
+  if (await openEditor(n, p)) {
+    if (context.mounted) {
+      await showMessage(
+          context,
+          'Termina de guardar el contacto',
+          r == 'permission'
+              ? 'NEXLIA no tiene permiso para guardar contactos. Se abrió el editor de contactos del teléfono con los datos ya escritos.'
+              : 'El teléfono no dejó guardar el contacto desde NEXLIA. Se abrió su editor de contactos con los datos ya escritos.');
+    }
+    return ContactSaveResult.openedEditor;
+  }
+  if (context.mounted) {
+    await showMessage(context, 'No se pudo guardar el contacto',
+        'Revisa en Ajustes que NEXLIA tenga permiso de Contactos e inténtalo de nuevo.');
+  }
+  return ContactSaveResult.failed;
+}
+
 /// Punto único para iniciar llamadas desde NEXLIA.
 /// Con dos o más SIM, elige la cuenta ANTES de placeCall (selector previo o SIM
 /// guardada), aunque Android tenga una SIM predeterminada. Con una SIM, igual que antes.

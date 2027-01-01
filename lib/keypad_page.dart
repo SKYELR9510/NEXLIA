@@ -186,9 +186,8 @@ class _KeypadPageState extends State<KeypadPage> {
       initial: ['', dialText.value],
       types: [TextInputType.name, TextInputType.phone],
     );
-    if (r == null || r[0].isEmpty || r[1].isEmpty) return;
-    await Native.addContact(r[0], r[1]);
-    await AppData.i.reload();
+    if (r == null || r[0].isEmpty || r[1].isEmpty || !mounted) return;
+    await saveContact(context, r[0], r[1]);
   }
 
   Widget _result(Contact c) {

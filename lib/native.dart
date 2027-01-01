@@ -98,7 +98,20 @@ class Native {
   }
 
   static Future<bool> deleteCallLog(int id) => _bool('deleteCallLog', {'id': id});
-  static Future<bool> addContact(String name, String number) => _bool('addContact', {'name': name, 'number': number});
+  /// Guarda un contacto. Devuelve 'ok', 'permission' (falta el permiso de contactos) o 'error'.
+  static Future<String> addContact(String name, String number) async {
+    try {
+      final r = await _ch.invokeMethod<Object?>('addContact', {'name': name, 'number': number});
+      if (r is String) return r;
+      return r == true ? 'ok' : 'error';
+    } catch (_) {
+      return 'error';
+    }
+  }
+
+  /// Abre el editor de contactos del sistema con el nombre y el número ya escritos.
+  static Future<bool> openContactEditor(String name, String number) =>
+      _bool('openContactEditor', {'name': name, 'number': number});
   static Future<bool> deleteContact(String id) => _bool('deleteContact', {'id': id});
   static Future<bool> setStarred(String id, bool starred) => _bool('setStarred', {'id': id, 'starred': starred});
 
