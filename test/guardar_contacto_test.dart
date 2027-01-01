@@ -42,15 +42,7 @@ void main() {
         ),
       ),
     );
-    final f = saveContact(
-      ctx,
-      name,
-      number,
-      add: add,
-      askPermission: perm,
-      openEditor: editor,
-      reload: () async {},
-    );
+    final f = saveContact(ctx, name, number, add: add, askPermission: perm, openEditor: editor, reload: () async {});
     await t.pumpAndSettle();
     // Cierra el aviso si lo hay.
     if (find.text('OK').evaluate().isNotEmpty) {
