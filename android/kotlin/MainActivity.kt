@@ -269,6 +269,16 @@ class MainActivity : FlutterActivity() {
                     startActivity(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", n, null))); true
                 } catch (e: Exception) { false })
             }
+            // Abre en el navegador una descarga de NEXLIA en GitHub (solo https://github.com/).
+            "openUrl" -> {
+                val url = call.argument<String>("url") ?: ""
+                result.success(
+                    if (!url.startsWith("https://github.com/")) false
+                    else try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+                    } catch (e: Exception) { false }
+                )
+            }
             "openWhatsApp" -> {
                 var d = (call.argument<String>("number") ?: "").filter { it.isDigit() }
                 if (d.length == 9 && d.startsWith("9")) d = "51$d"
