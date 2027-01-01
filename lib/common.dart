@@ -195,10 +195,14 @@ enum ContactSaveResult { saved, openedEditor, failed }
 /// 2. si falta el permiso, lo pide una vez y vuelve a intentarlo;
 /// 3. si el teléfono no deja guardarlo, abre el editor de contactos del sistema
 ///    con el nombre y el número ya escritos, y lo explica.
-Future<ContactSaveResult> saveContact(BuildContext context, String name, String number,
-    {Future<String> Function(String, String)? add,
-    Future<bool> Function()? askPermission,
-    Future<bool> Function(String, String)? openEditor}) async {
+Future<ContactSaveResult> saveContact(
+  BuildContext context,
+  String name,
+  String number, {
+  Future<String> Function(String, String)? add,
+  Future<bool> Function()? askPermission,
+  Future<bool> Function(String, String)? openEditor,
+}) async {
   add ??= Native.addContact;
   askPermission ??= Native.requestPermissions;
   openEditor ??= Native.openContactEditor;
@@ -216,17 +220,21 @@ Future<ContactSaveResult> saveContact(BuildContext context, String name, String 
   if (await openEditor(n, p)) {
     if (context.mounted) {
       await showMessage(
-          context,
-          'Termina de guardar el contacto',
-          r == 'permission'
-              ? 'NEXLIA no tiene permiso para guardar contactos. Se abrió el editor de contactos del teléfono con los datos ya escritos.'
-              : 'El teléfono no dejó guardar el contacto desde NEXLIA. Se abrió su editor de contactos con los datos ya escritos.');
+        context,
+        'Termina de guardar el contacto',
+        r == 'permission'
+            ? 'NEXLIA no tiene permiso para guardar contactos. Se abrió el editor de contactos del teléfono con los datos ya escritos.'
+            : 'El teléfono no dejó guardar el contacto desde NEXLIA. Se abrió su editor de contactos con los datos ya escritos.',
+      );
     }
     return ContactSaveResult.openedEditor;
   }
   if (context.mounted) {
-    await showMessage(context, 'No se pudo guardar el contacto',
-        'Revisa en Ajustes que NEXLIA tenga permiso de Contactos e inténtalo de nuevo.');
+    await showMessage(
+      context,
+      'No se pudo guardar el contacto',
+      'Revisa en Ajustes que NEXLIA tenga permiso de Contactos e inténtalo de nuevo.',
+    );
   }
   return ContactSaveResult.failed;
 }

@@ -98,6 +98,7 @@ class Native {
   }
 
   static Future<bool> deleteCallLog(int id) => _bool('deleteCallLog', {'id': id});
+
   /// Guarda un contacto. Devuelve 'ok', 'permission' (falta el permiso de contactos) o 'error'.
   static Future<String> addContact(String name, String number) async {
     try {

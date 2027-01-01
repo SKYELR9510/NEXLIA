@@ -32,10 +32,16 @@ void main() {
 
   Future<ContactSaveResult> run(WidgetTester t, String name, String number) async {
     late BuildContext ctx;
-    await t.pumpWidget(CupertinoApp(home: Builder(builder: (c) {
-      ctx = c;
-      return const SizedBox();
-    })));
+    await t.pumpWidget(
+      CupertinoApp(
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     final f = saveContact(ctx, name, number, add: add, askPermission: perm, openEditor: editor);
     await t.pumpAndSettle();
     // Cierra el aviso si lo hay.
@@ -61,10 +67,16 @@ void main() {
   testWidgets('si el teléfono no deja guardar: abre el editor del sistema y lo explica', (t) async {
     results = ['error'];
     late BuildContext ctx;
-    await t.pumpWidget(CupertinoApp(home: Builder(builder: (c) {
-      ctx = c;
-      return const SizedBox();
-    })));
+    await t.pumpWidget(
+      CupertinoApp(
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     final f = saveContact(ctx, 'Ana', '+51900000001', add: add, askPermission: perm, openEditor: editor);
     await t.pumpAndSettle();
     expect(find.text('Termina de guardar el contacto'), findsOneWidget);
@@ -84,10 +96,16 @@ void main() {
     results = ['error'];
     editorOk = false;
     late BuildContext ctx;
-    await t.pumpWidget(CupertinoApp(home: Builder(builder: (c) {
-      ctx = c;
-      return const SizedBox();
-    })));
+    await t.pumpWidget(
+      CupertinoApp(
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     final f = saveContact(ctx, 'Ana', '+51900000001', add: add, askPermission: perm, openEditor: editor);
     await t.pumpAndSettle();
     expect(find.text('No se pudo guardar el contacto'), findsOneWidget);
