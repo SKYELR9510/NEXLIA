@@ -98,10 +98,7 @@ UpdateDecision decideUpdate({
 }) {
   if (installed.isEmpty || latest == null) return UpdateDecision.error;
   if (compareVersions(latest.version, installed) <= 0) return UpdateDecision.upToDate;
-  if (!manual &&
-      dismissedVersion == latest.version &&
-      dismissedAt != null &&
-      now.difference(dismissedAt) < snooze) {
+  if (!manual && dismissedVersion == latest.version && dismissedAt != null && now.difference(dismissedAt) < snooze) {
     return UpdateDecision.skip;
   }
   return UpdateDecision.showUpdate;
@@ -144,8 +141,11 @@ Future<void> checkForUpdate(BuildContext context, {bool manual = false}) async {
         if (manual) await _info(context, 'NEXLIA está al día', 'Tienes la última versión (v$installed).');
       case UpdateDecision.error:
         if (manual) {
-          await _info(context, 'No se pudo comprobar',
-              'Revisa tu conexión a Internet e inténtalo de nuevo. También puedes ver las versiones en GitHub.');
+          await _info(
+            context,
+            'No se pudo comprobar',
+            'Revisa tu conexión a Internet e inténtalo de nuevo. También puedes ver las versiones en GitHub.',
+          );
         }
       case UpdateDecision.skip:
         break;

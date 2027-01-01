@@ -65,10 +65,26 @@ void main() {
 
   group('cuándo avisar', () {
     final now = DateTime(2027, 1, 1, 12);
-    const r29 = ReleaseInfo(version: '1.0.29', downloadUrl: 'https://github.com/a.apk', pageUrl: 'https://github.com/p');
+    const r29 = ReleaseInfo(
+      version: '1.0.29',
+      downloadUrl: 'https://github.com/a.apk',
+      pageUrl: 'https://github.com/p',
+    );
 
-    UpdateDecision d({String installed = '1.0.28', ReleaseInfo? latest = r29, bool manual = false, String dv = '', DateTime? da}) =>
-        decideUpdate(installed: installed, latest: latest, manual: manual, dismissedVersion: dv, dismissedAt: da, now: now);
+    UpdateDecision d({
+      String installed = '1.0.28',
+      ReleaseInfo? latest = r29,
+      bool manual = false,
+      String dv = '',
+      DateTime? da,
+    }) => decideUpdate(
+      installed: installed,
+      latest: latest,
+      manual: manual,
+      dismissedVersion: dv,
+      dismissedAt: da,
+      now: now,
+    );
 
     test('hay versión nueva: avisa', () => expect(d(), UpdateDecision.showUpdate));
     test('misma versión o más antigua publicada: al día', () {
