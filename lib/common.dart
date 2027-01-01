@@ -202,8 +202,10 @@ Future<ContactSaveResult> saveContact(
   Future<String> Function(String, String)? add,
   Future<bool> Function()? askPermission,
   Future<bool> Function(String, String)? openEditor,
+  Future<void> Function()? reload,
 }) async {
   add ??= Native.addContact;
+  reload ??= AppData.i.reload;
   askPermission ??= Native.requestPermissions;
   openEditor ??= Native.openContactEditor;
   final n = name.trim(), p = number.trim();
@@ -214,7 +216,7 @@ Future<ContactSaveResult> saveContact(
     r = await add(n, p);
   }
   if (r == 'ok') {
-    await AppData.i.reload();
+    await reload();
     return ContactSaveResult.saved;
   }
   if (await openEditor(n, p)) {

@@ -42,7 +42,15 @@ void main() {
         ),
       ),
     );
-    final f = saveContact(ctx, name, number, add: add, askPermission: perm, openEditor: editor);
+    final f = saveContact(
+      ctx,
+      name,
+      number,
+      add: add,
+      askPermission: perm,
+      openEditor: editor,
+      reload: () async {},
+    );
     await t.pumpAndSettle();
     // Cierra el aviso si lo hay.
     if (find.text('OK').evaluate().isNotEmpty) {
@@ -77,7 +85,15 @@ void main() {
         ),
       ),
     );
-    final f = saveContact(ctx, 'Ana', '+51900000001', add: add, askPermission: perm, openEditor: editor);
+    final f = saveContact(
+      ctx,
+      'Ana',
+      '+51900000001',
+      add: add,
+      askPermission: perm,
+      openEditor: editor,
+      reload: () async {},
+    );
     await t.pumpAndSettle();
     expect(find.text('Termina de guardar el contacto'), findsOneWidget);
     expect(calls, ['add:Ana:+51900000001', 'editor:Ana:+51900000001']);
@@ -106,7 +122,15 @@ void main() {
         ),
       ),
     );
-    final f = saveContact(ctx, 'Ana', '+51900000001', add: add, askPermission: perm, openEditor: editor);
+    final f = saveContact(
+      ctx,
+      'Ana',
+      '+51900000001',
+      add: add,
+      askPermission: perm,
+      openEditor: editor,
+      reload: () async {},
+    );
     await t.pumpAndSettle();
     expect(find.text('No se pudo guardar el contacto'), findsOneWidget);
     await t.tap(find.text('OK'));
