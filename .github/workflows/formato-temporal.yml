@@ -1,0 +1,21 @@
+# Temporal: imprime el parche de dart format. No se integra.
+name: Formato temporal
+on:
+  push:
+    branches: [feature/aviso-actualizacion]
+permissions:
+  contents: read
+jobs:
+  formato:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - run: flutter pub get --enforce-lockfile
+      - run: |
+          dart format lib test
+          git diff > formato.patch
+          echo "BEGIN_PATCH"; base64 -w 76 formato.patch; echo "END_PATCH"
