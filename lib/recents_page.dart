@@ -44,9 +44,8 @@ class _RecentsPageState extends State<RecentsPage> {
               onPressed: () async {
                 Navigator.pop(ctx);
                 final r = await askText(context, 'Nuevo contacto', hints: ['Nombre']);
-                if (r == null || r[0].isEmpty) return;
-                await Native.addContact(r[0], number);
-                await AppData.i.reload();
+                if (r == null || r[0].isEmpty || !context.mounted) return;
+                await saveContact(context, r[0], number);
               },
               child: const Text('Añadir a contactos'),
             ),

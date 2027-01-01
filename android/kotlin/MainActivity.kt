@@ -2,7 +2,6 @@ package com.nexlia.phone
 
 import android.Manifest
 import android.app.role.RoleManager
-import android.content.ContentProviderOperation
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
@@ -41,6 +40,11 @@ class MainActivity : FlutterActivity() {
     private var pickKind = "image"
     private var pendingShare: Map<String, Any?>? = null
 
+    /** Estado para decidir qué hacer al colgar (ver CallTaskPolicy). */
+    private var resumedNow = false
+    private var hadCall = false
+    private var openedByCall = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyLockFlags()
@@ -49,6 +53,9 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         CallManager.appContext = applicationContext
+        // Si la actividad se crea con una llamada en curso, la abrió la llamada.
+        hadCall = CallManager.hasCall
+        openedByCall = hadCall
         dialNumber = numberFrom(intent)
         handleShare(intent)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -65,7 +72,7 @@ class MainActivity : FlutterActivity() {
         })
         CallManager.listener = { snap ->
             runOnUiThread {
-                applyLockFlags()
+                onCallsChanged()
                 sink?.success(snap)
             }
         }
@@ -88,6 +95,34 @@ class MainActivity : FlutterActivity() {
         val n = numberFrom(intent)
         if (n != null) sink?.success(mapOf("type" to "dial", "number" to n))
         if (intent.getBooleanExtra("call", false)) sink?.success(CallManager.snapshot())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumedNow = true
+    }
+
+    override fun onPause() {
+        resumedNow = false
+        super.onPause()
+    }
+
+    private fun keyguardLocked(): Boolean =
+        getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    /**
+     * Al empezar una llamada se anota si la abrió la llamada; al terminar, si fue así,
+     * la app se va al fondo antes de quitar el permiso de mostrarse sobre el bloqueo.
+     */
+    private fun onCallsChanged() {
+        val has = CallManager.hasCall
+        if (has && !hadCall) openedByCall = CallTaskPolicy.openedByCall(resumedNow, keyguardLocked())
+        if (CallTaskPolicy.moveToBackOnEnd(hadCall, has, openedByCall)) {
+            try { moveTaskToBack(true) } catch (e: Exception) { }
+            openedByCall = false
+        }
+        hadCall = has
+        applyLockFlags()
     }
 
     /** La pantalla solo se muestra sobre el bloqueo mientras hay una llamada. */
@@ -184,9 +219,20 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
             }
-            "addContact" -> bg(result) {
-                addContact(call.argument<String>("name") ?: "", call.argument<String>("number") ?: "")
-                true
+            // Devuelve "ok", "permission" o "error" (antes el fallo se perdía sin aviso).
+            "addContact" -> {
+                if (!has(Manifest.permission.WRITE_CONTACTS)) result.success("permission")
+                else bg(result) {
+                    ContactWriter.add(this, call.argument<String>("name") ?: "", call.argument<String>("number") ?: "").code
+                }
+            }
+            // Editor de contactos del sistema con nombre y número ya puestos (respaldo que siempre guarda).
+            "openContactEditor" -> {
+                val i = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+                    .putExtra(ContactsContract.Intents.Insert.NAME, call.argument<String>("name") ?: "")
+                    .putExtra(ContactsContract.Intents.Insert.PHONE, call.argument<String>("number") ?: "")
+                    .putExtra("finishActivityOnSaveCompleted", true)
+                try { startActivity(i); result.success(true) } catch (e: Exception) { result.success(false) }
             }
             "deleteContact" -> bg(result) {
                 val id = (call.argument<String>("id") ?: "0").toLong()
@@ -443,23 +489,6 @@ class MainActivity : FlutterActivity() {
             }
         }
         return out
-    }
-
-    private fun addContact(name: String, number: String) {
-        val ops = ArrayList<ContentProviderOperation>()
-        ops.add(ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
-            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null)
-            .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null).build())
-        ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-            .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-            .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-            .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name).build())
-        ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-            .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-            .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
-            .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, number)
-            .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE).build())
-        contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

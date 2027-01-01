@@ -40,9 +40,8 @@ class _ContactsPageState extends State<ContactsPage> {
       hints: ['Nombre', 'Número'],
       types: [TextInputType.name, TextInputType.phone],
     );
-    if (r == null || r[0].isEmpty || r[1].isEmpty) return;
-    await Native.addContact(r[0], r[1]);
-    await AppData.i.reload();
+    if (r == null || r[0].isEmpty || r[1].isEmpty || !mounted) return;
+    await saveContact(context, r[0], r[1]);
   }
 
   String _letter(String name) {
@@ -323,10 +322,9 @@ class _ContactDetailState extends State<ContactDetail> {
 
   Future<void> _addContact() async {
     final r = await askText(context, 'Nuevo contacto', hints: ['Nombre']);
-    if (r == null || r[0].isEmpty) return;
-    await Native.addContact(r[0], mainNumber);
-    await AppData.i.reload();
-    if (mounted) Navigator.pop(context);
+    if (r == null || r[0].isEmpty || !mounted) return;
+    final res = await saveContact(context, r[0], mainNumber);
+    if (res == ContactSaveResult.saved && mounted) Navigator.pop(context);
   }
 
   Widget _action(IconData icon, String text, Color color, VoidCallback onTap) {
