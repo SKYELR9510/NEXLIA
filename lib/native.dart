@@ -239,6 +239,9 @@ class Native {
   static Future<bool> ringerNormal() => _bool('ringerNormal');
   static Future<bool> silenceRinger() => _bool('silenceRinger');
 
+  /// Abre una dirección de descarga de NEXLIA en GitHub en el navegador.
+  static Future<bool> openUrl(String url) => _bool('openUrl', {'url': url});
+
   static Future<String> getVersion() async {
     try {
       return await _ch.invokeMethod<String>('getVersion') ?? '';

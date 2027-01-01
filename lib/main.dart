@@ -15,6 +15,7 @@ import 'messaging/messaging.dart';
 import 'more_page.dart';
 import 'native.dart';
 import 'recents_page.dart';
+import 'update_checker.dart';
 
 final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
 
@@ -104,6 +105,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     onEvent(await Native.getCallState());
     final n = await Native.takeDialNumber();
     if (n != null && n.isNotEmpty) onEvent({'type': 'dial', 'number': n});
+    // Aviso de versión nueva (como mucho cada 3 h), nunca encima de una llamada.
+    await Future<void>.delayed(const Duration(seconds: 3));
+    final st = (await Native.getCallState())['state'];
+    final ctx = navKey.currentContext;
+    if ((st == null || st == 'none' || st == 'disconnected') && ctx != null && ctx.mounted) {
+      await checkForUpdate(ctx);
+    }
   }
 
   void onEvent(Map<dynamic, dynamic> e) {

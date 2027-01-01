@@ -10,6 +10,7 @@ import 'messaging/messaging_settings_page.dart';
 import 'native.dart';
 import 'sim_choice.dart';
 import 'spam_page.dart';
+import 'update_checker.dart';
 
 /// Pestaña "Más": configuración.
 class MorePage extends StatelessWidget {
@@ -118,6 +119,14 @@ class MorePage extends StatelessWidget {
               await AppData.i.reload();
             }
           },
+        ),
+        _row(
+          context,
+          CupertinoIcons.arrow_down_circle_fill,
+          Brand.electric,
+          'Buscar actualizaciones',
+          'Comprueba si hay una versión nueva',
+          () => checkForUpdate(context, manual: true),
         ),
         _row(context, CupertinoIcons.info_circle_fill, Brand.mutedLight, 'Acerca de NEXLIA', '', () async {
           final v = await Native.getVersion();
